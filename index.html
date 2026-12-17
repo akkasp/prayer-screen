@@ -1525,31 +1525,36 @@ function minutesToClockAngle(mins) {
       '</g>';
 
     var now = omanNow();
-    var rawNowMins = now.getHours() * 60 + now.getMinutes();
-    var isDaytimeNow = (sunriseMins !== null && maghribMins !== null)
-      ? (rawNowMins >= sunriseMins && rawNowMins < maghribMins)
-      : (rawNowMins >= 360 && rawNowMins < 1080);
+    var exactNowMins =
+      now.getHours() * 60 +
+      now.getMinutes() +
+      now.getSeconds() / 60 +
+      now.getMilliseconds() / 60000;
 
-    var liveMarkerHtml = "";
-    if (isDaytimeNow) {
-      var liveAng = minutesToClockAngle(rawNowMins);
-      var pointerR = R + 18;
-      var px = Number((cx + pointerR * Math.cos(liveAng)).toFixed(1));
-      var py = Number((cy + pointerR * Math.sin(liveAng)).toFixed(1));
-      var liveRays = rayAngles.map(function(deg) {
-        var rad = (deg * Math.PI) / 180;
-        var rx1 = (px + Math.cos(rad) * 7.5).toFixed(1);
-        var ry1 = (py + Math.sin(rad) * 7.5).toFixed(1);
-        var rx2 = (px + Math.cos(rad) * 11).toFixed(1);
-        var ry2 = (py + Math.sin(rad) * 11).toFixed(1);
-        return '<line class="live-celestial-rays" x1="' + rx1 + '" y1="' + ry1 + '" x2="' + rx2 + '" y2="' + ry2 + '"></line>';
-      }).join("");
-      liveMarkerHtml =
-        '<g class="live-celestial-pointer">' +
-          liveRays +
-          '<circle class="live-celestial-sun" cx="' + px + '" cy="' + py + '" r="5.5"></circle>' +
-        '</g>';
-    }
+    var isDaytimeNow = (sunriseMins !== null && maghribMins !== null)
+      ? (exactNowMins >= sunriseMins && exactNowMins < maghribMins)
+      : (exactNowMins >= 360 && exactNowMins < 1080);
+
+    var liveAng = minutesToClockAngle(exactNowMins);
+    var pointerR = R + 18;
+    var px = Number((cx + pointerR * Math.cos(liveAng)).toFixed(1));
+    var py = Number((cy + pointerR * Math.sin(liveAng)).toFixed(1));
+
+    var liveRays = rayAngles.map(function(deg) {
+      var rad = (deg * Math.PI) / 180;
+      var rx1 = (px + Math.cos(rad) * 7.5).toFixed(1);
+      var ry1 = (py + Math.sin(rad) * 7.5).toFixed(1);
+      var rx2 = (px + Math.cos(rad) * 11).toFixed(1);
+      var ry2 = (py + Math.sin(rad) * 11).toFixed(1);
+      return '<line class="live-celestial-rays" x1="' + rx1 + '" y1="' + ry1 + '" x2="' + rx2 + '" y2="' + ry2 + '"></line>';
+    }).join("");
+
+    var sunStyle = isDaytimeNow ? "" : ' style="opacity:0.62"';
+    var liveMarkerHtml =
+      '<g class="live-celestial-pointer"' + sunStyle + '>' +
+        liveRays +
+        '<circle class="live-celestial-sun" cx="' + px + '" cy="' + py + '" r="5.5"></circle>' +
+      '</g>';
 
     $("sunArchNodes").innerHTML = nodesHtml + lunarHtml + liveMarkerHtml;
   }
