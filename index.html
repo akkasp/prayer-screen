@@ -48,9 +48,15 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:24p
   width:66px;height:66px;border:2px solid var(--gold);border-radius:50%;
   display:grid;place-items:center;background:#f7f5ef;
   box-shadow:0 4px 18px rgba(0,0,0,.35), 0 0 18px rgba(215,181,109,.28);
-  flex-shrink:0;cursor:pointer;padding:0;
+  flex-shrink:0;cursor:pointer;padding:0;overflow:hidden;
   transition:transform .18s ease, box-shadow .18s ease;
 }
+.logo svg{
+  width:100%;height:100%;display:block;
+  transform:scale(1.38);
+  transform-origin:center;
+}
+
 .logo:hover{transform:scale(1.05);box-shadow:0 6px 22px rgba(0,0,0,.45), 0 0 24px rgba(215,181,109,.48)}
 .logo:active{transform:scale(0.98)}
 .logo svg{width:42px;height:42px;display:block}
@@ -251,6 +257,20 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
 .dialogactions{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
 .dialogactions-right{display:flex;gap:9px;margin-right:auto}
 .notice{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:10px}
+
+
+.globe-map-pin{
+  transform-box:fill-box;
+  transform-origin:50% 100%;
+  animation:pinBob 2.4s ease-in-out infinite;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));
+}
+.globe-map-pin-stem{fill:#ef4444}
+.globe-map-pin-head{fill:#ef4444;stroke:#ffffff;stroke-width:1.6}
+.globe-map-pin-core{fill:#ffffff}
+}
+  
+
 </style>
 </head>
 <body class="phase-Asr">
@@ -259,17 +279,17 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
     <div class="brand-col">
       <div class="brand">
         <button type="button" class="logo" id="kaabaSettingsTrigger" title="إعدادات العرض / Display Settings" aria-label="شعار الكعبة المشرفة - فتح الإعدادات">
-          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="12" y="13" width="40" height="40" rx="3" fill="#111827" stroke="#b8892d" stroke-width="2"/>
-            <rect x="13" y="20" width="38" height="5.5" fill="#d7b56d"/>
-            <line x1="13" y1="20" x2="51" y2="20" stroke="#996d1d" stroke-width="0.9"/>
-            <line x1="13" y1="25.5" x2="51" y2="25.5" stroke="#996d1d" stroke-width="0.9"/>
-            <circle cx="21" cy="33" r="2.1" fill="#d7b56d"/>
-            <circle cx="43" cy="33" r="2.1" fill="#d7b56d"/>
-            <circle cx="21" cy="42" r="2.1" fill="#d7b56d"/>
-            <rect x="33" y="31" width="7.5" height="12.5" rx="1" fill="#f0d99e" stroke="#b8892d" stroke-width="1.2"/>
-            <rect x="8" y="52" width="48" height="4" rx="1.5" fill="#c99e44"/>
-          </svg>
+	<svg viewBox="6 11 52 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+  		<rect x="12" y="13" width="40" height="40" rx="3" fill="#111827" stroke="#b8892d" stroke-width="2"/>
+  		<rect x="13" y="20" width="38" height="5.5" fill="#d7b56d"/>
+  		<line x1="13" y1="20" x2="51" y2="20" stroke="#996d1d" stroke-width="0.9"/>
+  		<line x1="13" y1="25.5" x2="51" y2="25.5" stroke="#996d1d" stroke-width="0.9"/>
+  		<circle cx="21" cy="33" r="2.1" fill="#d7b56d"/>
+  		<circle cx="43" cy="33" r="2.1" fill="#d7b56d"/>
+  		<circle cx="21" cy="42" r="2.1" fill="#d7b56d"/>
+  		<rect x="33" y="31" width="7.5" height="12.5" rx="1" fill="#f0d99e" stroke="#b8892d" stroke-width="1.2"/>
+  		<rect x="8" y="52" width="48" height="4" rx="1.5" fill="#c99e44"/>
+	</svg>
         </button>
         <div>
           <div class="brandname" id="brandName">شاشة الصلاة</div>
@@ -1004,7 +1024,7 @@ window.onerror = function(msg, url, line) {
     return earthshine + '<path d="' + pathD + '" fill="#fffdf5" transform="rotate(' + tilt + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')"></path>';
   }
 
-  function renderSunArch() {
+function renderSunArch() {
     var cx = 180, cy = 160, R = 106;
     var gridHtml = "";
     for (var h = 0; h < 24; h++) {
@@ -1073,42 +1093,42 @@ window.onerror = function(msg, url, line) {
         '<text class="arch-node-label" text-anchor="' + anchor + '" x="' + lx + '" y="' + ly + '">' + getArchLabel(item.key) + '</text></g>';
     }).join("");
 
+    // Push the Hijri moon slightly farther out so the pin has clear separation
     var effHijri = getEffectiveHijri(), hDay = effHijri ? effHijri.day : 1, hTotal = effHijri ? effHijri.monthDays : 30, lunarHtml = "";
     for (var dIdx = 1; dIdx <= hTotal; dIdx++) {
       var frac = (dIdx - 1) / Math.max(1, hTotal - 1), lAng = Math.PI - frac * Math.PI;
       var rIn = R - ((dIdx === 1 || dIdx === 15 || dIdx === hTotal) ? 10 : 6);
       lunarHtml += '<line class="clock-lunar-tick ' + ((dIdx === 1 || dIdx === 15 || dIdx === hTotal) ? 'major' : '') + '" x1="' + (cx + rIn * Math.cos(lAng)).toFixed(1) + '" y1="' + (cy + rIn * Math.sin(lAng)).toFixed(1) + '" x2="' + (cx + R * Math.cos(lAng)).toFixed(1) + '" y2="' + (cy + R * Math.sin(lAng)).toFixed(1) + '"></line>';
     }
-    var moonFrac = (hDay - 1) / Math.max(1, hTotal - 1), moonAng = Math.PI - moonFrac * Math.PI, moonOrbitR = R + 18;
+    var moonFrac = (hDay - 1) / Math.max(1, hTotal - 1), moonAng = Math.PI - moonFrac * Math.PI, moonOrbitR = R + 30;
     var mx = Number((cx + moonOrbitR * Math.cos(moonAng)).toFixed(1)), my = Number((cy + moonOrbitR * Math.sin(moonAng)).toFixed(1));
-    var mlx = Number((cx + (moonOrbitR + 19) * Math.cos(moonAng)).toFixed(1)), mly = Number((cy + (moonOrbitR + 19) * Math.sin(moonAng) + 5).toFixed(1));
+    var mlx = Number((cx + (moonOrbitR + 20) * Math.cos(moonAng)).toFixed(1)), mly = Number((cy + (moonOrbitR + 20) * Math.sin(moonAng) + 5).toFixed(1));
     lunarHtml += '<g class="lunar-phase-pointer">' + buildMoonPhaseSvg(mx, my, 10, hDay, hTotal) + '<text class="lunar-phase-label" x="' + mlx + '" y="' + mly + '">' + hDay + '</text></g>';
 
     var now = omanNow();
     var exactNowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60 + now.getMilliseconds() / 60000;
-    var isDaytimeNow = (sunriseMins !== null && maghribMins !== null) ? (exactNowMins >= sunriseMins && exactNowMins < maghribMins) : (exactNowMins >= 360 && exactNowMins < 1080);
+    var isDaytimeNow = (sunriseMins !== null && maghribMins !== null)
+      ? (exactNowMins >= sunriseMins && exactNowMins < maghribMins)
+      : (exactNowMins >= 360 && exactNowMins < 1080);
 
-    var liveMarkerHtml = "";
-    if (isDaytimeNow) {
-      var liveAng = minutesToClockAngle(exactNowMins), pointerR = R + 18;
-      var px = Number((cx + pointerR * Math.cos(liveAng)).toFixed(1)), py = Number((cy + pointerR * Math.sin(liveAng)).toFixed(1));
-      var liveRays = [0, 45, 90, 135, 180, 225, 270, 315].map(function(deg) {
-        var rad = (deg * Math.PI) / 180;
-        return '<line class="live-celestial-rays" x1="' + (px + Math.cos(rad) * 7.5).toFixed(1) + '" y1="' + (py + Math.sin(rad) * 7.5).toFixed(1) + '" x2="' + (px + Math.cos(rad) * 11).toFixed(1) + '" y2="' + (py + Math.sin(rad) * 11).toFixed(1) + '"></line>';
-      }).join("");
-      liveMarkerHtml = '<g class="live-celestial-pointer">' + liveRays + '<circle class="live-celestial-sun" cx="' + px + '" cy="' + py + '" r="5.5"></circle></g>';
-    }
-
-    // Rotating location pin around the outer orbit keyed to longitude/time rotation
-    var lonOffsetDeg = (Number(settings.lon) || 0) * 0.4;
-    var pinAngle = minutesToClockAngle(exactNowMins) + (lonOffsetDeg * Math.PI) / 180;
-    var pinR = R + 27;
+    // Seat the pin's tip directly on the circle rim along the 24h prayer-time orbit (sun hidden)
+    var pinAngle = minutesToClockAngle(exactNowMins);
+    var pinDeg = (pinAngle * 180) / Math.PI + 90;
+    var pinR = R;
     var gpx = Number((cx + pinR * Math.cos(pinAngle)).toFixed(1));
     var gpy = Number((cy + pinR * Math.sin(pinAngle)).toFixed(1));
-    var globePinHtml = '<g id="globeLocationPin" transform="translate(' + gpx + ',' + gpy + ')"><circle class="globe-pin-ring" r="6"></circle><circle class="globe-pin-core" r="3.2"></circle></g>';
+    var pinStyle = isDaytimeNow ? "" : ' style="opacity:0.72"';
 
-    $("sunArchNodes").innerHTML = nodesHtml + lunarHtml + liveMarkerHtml + globePinHtml;
-  }
+    var pinHtml =
+      '<g id="globeLocationPin"' + pinStyle + ' transform="translate(' + gpx + ',' + gpy + ') rotate(' + pinDeg.toFixed(1) + ')">' +
+        '<polygon class="globe-map-pin-stem" points="-3,-6 3,-6 0,0"></polygon>' +
+        '<circle class="globe-map-pin-head" cx="0" cy="-11.5" r="5.4"></circle>' +
+        '<circle class="globe-map-pin-core" cx="0" cy="-11.5" r="1.8"></circle>' +
+      '</g>';
+
+    $("sunArchNodes").innerHTML = nodesHtml + lunarHtml + pinHtml;
+}
+
 
   function applyLanguageUI() {
     var tr = t();
