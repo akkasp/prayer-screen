@@ -1006,23 +1006,54 @@ window.onerror = function(msg, url, line) {
     return -((normalized - 360) / 1440) * 2 * Math.PI;
   }
 
-  function buildMoonPhaseSvg(mx, my, mr, hijriDay, monthDays) {
-    var dNum = Math.max(1, Math.min(monthDays || 30, Number(hijriDay) || 1));
-    var total = monthDays || 30;
-    var earthshine = '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + mr + '" fill="rgba(255,255,255,0.07)" stroke="rgba(240,217,158,0.22)" stroke-width="0.8"></circle>';
-    if (dNum === 14 || dNum === 15) return earthshine + '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + mr + '" fill="#fffdf5"></circle>';
-    var isWaxing = dNum < 14;
-    var prog = isWaxing ? (dNum - 1) / 13 : (total - dNum) / Math.max(1, total - 16);
-    prog = Math.max(0, Math.min(0.96, prog));
-    var sr = mr * 1.3, dist = mr * (0.52 + prog * 1.68), d = isWaxing ? -dist : dist;
-    var ix = (d * d + mr * mr - sr * sr) / (2 * d);
-    var iy = Math.sqrt(Math.max(0, mr * mr - ix * ix));
-    var hx = mx + ix;
-    var largeOuter = (isWaxing ? ix <= 0 : ix >= 0) ? 1 : 0;
-    var sweepOuter = isWaxing ? 1 : 0, sweepInner = isWaxing ? 0 : 1, tilt = isWaxing ? -14 : 14;
-    var pathD = "M " + hx.toFixed(2) + " " + (my - iy).toFixed(2) + " A " + mr + " " + mr + " 0 " + largeOuter + " " + sweepOuter + " " + hx.toFixed(2) + " " + (my + iy).toFixed(2) + " A " + sr.toFixed(2) + " " + sr.toFixed(2) + " 0 0 " + sweepInner + " " + hx.toFixed(2) + " " + (my - iy).toFixed(2) + " Z";
-    return earthshine + '<path d="' + pathD + '" fill="#fffdf5" transform="rotate(' + tilt + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')"></path>';
+function buildMoonPhaseSvg(mx, my, mr, hijriDay, monthDays) {
+  var total = Math.max(29, Number(monthDays) || 30);
+  var day = Math.min(Math.max(1, Number(hijriDay) || 1), total);
+  var fullDay = 15;
+
+  // 0 at day 1 (thin crescent), 1 at day 15 (full), 0 at last day (thin crescent)
+  var illum = day <= fullDay
+    ? (day - 1) / (fullDay - 1)
+    : (total - day) / (total - fullDay);
+
+  // Clamp so day 1 and last day stay a crisp crescent, and day 15 is 100% full
+  illum = Math.max(0.06, Math.min(1, illum));
+
+  var isWaxing = day <= fullDay;
+  var cx = Number(mx.toFixed(1));
+  var cy = Number(my.toFixed(1));
+  var r = Number(mr);
+  var darkFill = "#0f1c2b";
+  var lightFill = "#fffdf5";
+  var rimStroke = "rgba(240,217,158,0.28)";
+
+  // Full moon on day 15
+  if (illum >= 0.999) {
+    return (
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + lightFill + '" stroke="' + rimStroke + '" stroke-width="0.9"></circle>'
+    );
   }
+
+  // Terminator x-radius: negative = convex (gibbous), 0 = half, positive = concave (crescent)
+  var rx = r * Math.cos(Math.PI * illum);
+  var sweepOuter = isWaxing ? 1 : 0; // right half lit when waxing, left half lit when waning
+  var sweepInner = rx >= 0 ? (isWaxing ? 0 : 1) : (isWaxing ? 1 : 0);
+  var absRx = Math.max(0.6, Math.abs(rx)).toFixed(2);
+
+  var topY = (cy - r).toFixed(2);
+  var botY = (cy + r).toFixed(2);
+  var rStr = r.toFixed(2);
+
+  var litPath =
+    "M " + cx + " " + topY +
+    " A " + rStr + " " + rStr + " 0 0 " + sweepOuter + " " + cx + " " + botY +
+    " A " + absRx + " " + rStr + " 0 0 " + sweepInner + " " + cx + " " + topY + " Z";
+
+  return (
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + darkFill + '" stroke="' + rimStroke + '" stroke-width="0.9"></circle>' +
+    '<path d="' + litPath + '" fill="' + lightFill + '"></path>'
+  );
+}
 
 function renderSunArch() {
     var cx = 180, cy = 160, R = 106;
