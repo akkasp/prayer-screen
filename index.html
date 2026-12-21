@@ -1254,7 +1254,7 @@ function renderHijriDate() {
     var tr = t();
     var hijriEl = $("hijriDate");
     hijriEl.dir = settings.lang === "ar" ? "rtl" : "ltr";
-	hijriEl.style.textAlign = "right";
+    hijriEl.style.textAlign = "right";
     hijriEl.textContent = eff.day + " " + (settings.lang === "ar" ? eff.month.ar : eff.month.en) + " " + eff.year + " " + tr.hijriSuffix;
   }
 	
