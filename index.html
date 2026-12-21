@@ -1249,10 +1249,10 @@ function renderSunArch() {
     return { day: adjustedDay, monthDays: totalDays, weekday: base.weekday, month: base.month, year: base.year };
   }
 
-  function renderHijriDate() {
+function renderHijriDate() {
     var eff = getEffectiveHijri(); if (!eff) return;
-    var tr = t(), d = omanNow(), sep = settings.lang === "ar" ? "، " : ", ";
-    $("hijriDate").textContent = ((eff.weekday && (settings.lang === "ar" ? eff.weekday.ar : eff.weekday.en)) || (settings.lang === "ar" ? DAYS_AR[d.getDay()] : DAYS_EN[d.getDay()])) + sep + eff.day + " " + (settings.lang === "ar" ? eff.month.ar : eff.month.en) + " " + eff.year + " " + tr.hijriSuffix;
+    var tr = t();
+    $("hijriDate").textContent = eff.day + " " + (settings.lang === "ar" ? eff.month.ar : eff.month.en) + " " + eff.year + " " + tr.hijriSuffix;
   }
 
   function updateClock() {
