@@ -1254,6 +1254,7 @@ function renderHijriDate() {
     var tr = t();
     $("hijriDate").textContent = eff.day + " " + (settings.lang === "ar" ? eff.month.ar : eff.month.en) + " " + eff.year + " " + tr.hijriSuffix;
   }
+	
 
   function updateClock() {
     var d = omanNow(), tr = t(), h24 = d.getHours(), min = pad2(d.getMinutes()), sec = pad2(d.getSeconds());
