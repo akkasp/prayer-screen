@@ -1258,15 +1258,15 @@ function renderHijriDate() {
     hijriEl.textContent = eff.day + " " + (settings.lang === "ar" ? eff.month.ar : eff.month.en) + " " + eff.year + " " + tr.hijriSuffix;
   }
 	
-
-  function updateClock() {
-    var d = omanNow(), tr = t(), h24 = d.getHours(), min = pad2(d.getMinutes()), sec = pad2(d.getSeconds());
-    if (settings.clockFormat === "24") $("clock").textContent = pad2(h24) + ":" + min + ":" + sec;
-    else $("clock").innerHTML = pad2(h24 % 12 || 12) + ":" + min + ":" + sec + "<small> " + (h24 >= 12 ? tr.pm : tr.am) + "</small>";
+function updateClock() {
+    var d = omanNow(), tr = t(), h24 = d.getHours(), min = pad2(d.getMinutes());
+    if (settings.clockFormat === "24") $("clock").textContent = pad2(h24) + ":" + min;
+    else $("clock").innerHTML = pad2(h24 % 12 || 12) + ":" + min + "<small> " + (h24 >= 12 ? tr.pm : tr.am) + "</small>";
     var sep = settings.lang === "ar" ? "، " : ", ";
     $("gregDate").textContent = (settings.lang === "ar" ? DAYS_AR[d.getDay()] : DAYS_EN[d.getDay()]) + sep + d.getDate() + " " + (settings.lang === "ar" ? MONTHS_AR[d.getMonth()] : MONTHS_EN[d.getMonth()]) + " " + d.getFullYear();
     if (currentDayStamp && currentDayStamp !== dateKey(d)) loadSchedule();
   }
+  
 
   function renderCards() {
     var tr = t(), isFriday = omanNow().getDay() === 5;
@@ -1371,7 +1371,13 @@ function renderHijriDate() {
     else if (isFridayNow && activeIqamaCountdowns["Dhuhr"]) { $("nextLabel").textContent = tr.khutbaLabel; $("nextPrayer").textContent = tr.jumaLabel; $("countdown").textContent = "00:" + activeIqamaCountdowns["Dhuhr"]; return; }
     else { $("nextLabel").textContent = tr.nextPrayerLabel; $("nextPrayer").textContent = (isFridayNow && upcomingPrayerForPanel.name === "Dhuhr") ? tr.jumaLabel : tr.prayers[upcomingPrayerForPanel.name]; }
     var diff = Math.max(0, Math.floor((upcomingPrayerForPanel.time - now) / 1000));
-    $("countdown").textContent = pad2(Math.floor(diff / 3600)) + ":" + pad2(Math.floor((diff % 3600) / 60)) + ":" + pad2(diff % 60);
+   
+	  /* display count down when its => 3min */
+	  if (diff <= 180) {
+      $("countdown").textContent = pad2(Math.floor((diff % 3600) / 60)) + ":" + pad2(diff % 60);
+    } else {
+      $("countdown").textContent = pad2(Math.floor(diff / 3600)) + ":" + pad2(Math.floor((diff % 3600) / 60));
+    }
   }
 
   function formatStamp(d) { return pad2(d.getDate()) + "-" + pad2(d.getMonth() + 1) + "-" + d.getFullYear(); }
