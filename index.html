@@ -1542,8 +1542,8 @@ function updateClock() {
        var modeLabel = settings.calcMode === "api"
           ? (settings.lang === "ar" ? " (عبر الإنترنت)" : " (Online)")
           : (settings.lang === "ar" ? " (حساب محلي)" : " (Offline)");
-		  
-		  $("status").textContent = tr.statusLoaded(
+
+        $("status").textContent = tr.statusLoaded(
           settings.city,
           (tr.methods[settings.method] || settings.method) + modeLabel,
           tr.haramShort[settings.haramVoice]
