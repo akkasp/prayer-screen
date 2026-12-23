@@ -1520,7 +1520,7 @@ function updateClock() {
       var tuneParam = prof ? prof.tune : "";
       var baseQuery = "?latitude=" + settings.lat + "&longitude=" + settings.lon + "&method=" + methodId + "&school=" + settings.school + tuneParam;
 
-      Promise.all([
+Promise.all([
         fetch("https://api.aladhan.com/v1/timings/" + stampToday + baseQuery).then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
         fetch("https://api.aladhan.com/v1/timings/" + stampTomorrow + baseQuery).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
       ]).then(function(results) {
@@ -1536,19 +1536,23 @@ function updateClock() {
         } else tomorrowFajrRaw = timings.Fajr;
         renderHijriDate();
         $("displayLocation").textContent = settings.city;
-        settings.city, (tr.methods[settings.method] || settings.method), tr.haramShort[settings.haramVoice]);
+        $("status").textContent = tr.statusLoaded(
+          settings.city,
+          (tr.methods[settings.method] || settings.method) + (settings.lang === "ar" ? " (عبر الإنترنت)" : " (Online)"),
+          tr.haramShort[settings.haramVoice]
+        );
         updateCountdown();
       }).catch(function() {
-      var modeLabel = settings.calcMode === "api"
-        ? (settings.lang === "ar" ? " (عبر الإنترنت)" : " (Online)")
-        : (settings.lang === "ar" ? " (حساب محلي)" : " (Offline)");
+        var modeLabel = settings.calcMode === "api"
+          ? (settings.lang === "ar" ? " (عبر الإنترنت)" : " (Online)")
+          : (settings.lang === "ar" ? " (حساب محلي)" : " (Offline)");
 
-      $("status").textContent = tr.statusLoaded(
-        settings.city,
-        (tr.methods[settings.method] || settings.method) + modeLabel,
-        tr.haramShort[settings.haramVoice]
-      );
-    });
+        $("status").textContent = tr.statusLoaded(
+          settings.city,
+          (tr.methods[settings.method] || settings.method) + modeLabel,
+          tr.haramShort[settings.haramVoice]
+        );
+      });
   }
 
   function stopAllAudio() {
