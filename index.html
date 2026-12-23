@@ -424,6 +424,13 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
           <button type="button" class="btn" id="cancelPwBtn">إلغاء</button>
           <button type="submit" class="btn primary" id="submitPwBtn">دخول</button>
         </div>
+		<div class="dialogactions">
+        <button type="button" class="btn small" id="resetPwBtn">إعادة تعيين كلمة المرور / Reset</button>
+        <div class="dialogactions-right">
+          <button type="button" class="btn" id="cancelPwBtn">إلغاء</button>
+          <button type="submit" class="btn primary" id="submitPwBtn">دخول</button>
+        </div>
+      </div>  
       </div>
     </form>
   </div>
@@ -1821,6 +1828,21 @@ Promise.all([
       $("passwordModal").classList.remove("show");
       $("passwordModal").style.display = "none";
     });
+    if ($("resetPwBtn")) {
+      $("resetPwBtn").addEventListener("click", function() {
+        var msg = settings.lang === "ar"
+          ? "هل تريد إعادة تعيين كلمة المرور إلى الافتراضية؟"
+          : "Reset settings password back to the default?";
+        if (!confirm(msg)) return;
+        settings.password = DEFAULT_PASSWORD;
+        saveSettingsToStorage(settings);
+        $("pwInput").value = "";
+        $("pwError").textContent = settings.lang === "ar"
+          ? "تمت إعادة التعيين إلى الافتراضية: " + DEFAULT_PASSWORD
+          : "Password reset to default: " + DEFAULT_PASSWORD;
+        $("pwInput").focus();
+      });
+    }
     $("passwordModal").addEventListener("click", function(e) {
       if (e.target === $("passwordModal")) {
         $("passwordModal").classList.remove("show");
@@ -1973,7 +1995,7 @@ Promise.all([
       });
     }
   }
-
+	
   bindEvents();
   applyLanguageUI();
   setInterval(updateClock, 1000);
