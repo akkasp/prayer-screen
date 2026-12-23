@@ -1372,11 +1372,11 @@ function updateClock() {
     else { $("nextLabel").textContent = tr.nextPrayerLabel; $("nextPrayer").textContent = (isFridayNow && upcomingPrayerForPanel.name === "Dhuhr") ? tr.jumaLabel : tr.prayers[upcomingPrayerForPanel.name]; }
     var diff = Math.max(0, Math.floor((upcomingPrayerForPanel.time - now) / 1000));
    
-	  /* display count down when its => 3min */
+	  /* display count down when its =< 3min */
 	  if (diff <= 180) {
-      $("countdown").textContent = pad2(Math.floor((diff % 3600) / 60)) + ":" + pad2(diff % 60);
+      $("countdown").textContent = pad2(Math.floor((diff % 3600) / 60)) + "m:" + pad2(diff % 60) + "s";
     } else {
-      $("countdown").textContent = pad2(Math.floor(diff / 3600)) + ":" + pad2(Math.floor((diff % 3600) / 60));
+      $("countdown").textContent = pad2(Math.floor(diff / 3600)) + "h:" + pad2(Math.floor((diff % 3600) / 60)) + "m";
     }
   }
 
