@@ -1622,16 +1622,29 @@ Promise.all([
     refreshTimetableStatus(cfg.method);
   }
   function openPasswordPrompt() {
-    $("pwError").textContent = "";
-    $("pwInput").value = "";
-    $("pwInput").type = "password";
-    $("togglePwVisBtn").textContent = t().showPw;
-    var modal = $("passwordModal");
-    modal.classList.add("show");
-    modal.style.display = "flex";
-    setTimeout(function() {
-      try { $("pwInput").focus(); } catch (e) {}
-    }, 40);
+    try {
+      var st = $("status");
+      if (st) st.textContent = "Step 1: Clicked Kaaba";
+      $("pwError").textContent = "";
+      $("pwInput").value = "";
+      $("pwInput").type = "password";
+      $("togglePwVisBtn").textContent = t().showPw;
+      var modal = $("passwordModal");
+      if (!modal) {
+        if (st) st.textContent = "ERROR: #passwordModal not found";
+        return;
+      }
+      modal.classList.add("show");
+      modal.style.display = "flex";
+      modal.style.zIndex = "99999";
+      if (st) st.textContent = "Step 2: Modal opened (display=" + getComputedStyle(modal).display + ")";
+      setTimeout(function() {
+        try { $("pwInput").focus(); } catch (e) {}
+      }, 40);
+    } catch (err) {
+      var s = $("status");
+      if (s) s.textContent = "Open ERROR: " + err.message;
+    }
   }
 
   function openSettingsModal() {
