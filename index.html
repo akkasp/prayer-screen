@@ -452,24 +452,34 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
           <option value="2">+2 days</option>
         </select>
       </label>
+
+<label class="field">
+  <span id="lblMethod">طريقة حساب المواقيت / Calculation Method</span>
+  <select id="methodInput">
+    <option value="OMAN_MARA">سلطنة عُمان (MARA)</option>
+    <option value="UMM_AL_QURA">أم القرى / Umm al-Qura (Makkah)</option>
+    <option value="MOONSIGHTING">لجنة رؤية الهلال / Moonsighting</option>
+    <option value="MUSLIM_WORLD_LEAGUE">رابطة العالم الإسلامي / Muslim World League</option>
+    <option value="EGYPTIAN">الهيئة المصرية / Egyptian General Authority</option>
+    <option value="KARACHI">جامعة كراتشي / Karachi</option>
+    <option value="GULF">منطقة الخليج / Gulf Region</option>
+  </select>
+</label>
+
+      <!-- PASTE THE NEW CONTROLS RIGHT HERE -->
       <label class="field">
-        <span id="lblMethod">طريقة حساب المواقيت / النطاق</span>
-        <select id="methodInput">
-          <option value="OMAN_MARA" id="optOman">سلطنة عُمان (MARA · UTC+4)</option>
-          <option value="MOONSIGHTING" id="optMoon">لجنة رؤية الهلال / Moonsighting</option>
-          <option value="KE_NAIROBI" id="optKeNbo">كينيا — نيروبي / Kenya — Nairobi (UTC+3)</option>
-          <option value="KE_MOMBASA" id="optKeMba">كينيا — مومباسا / Kenya — Mombasa (UTC+3)</option>
-          <option value="KE_MALINDI" id="optKeMld">كينيا — ماليندي / Kenya — Malindi (UTC+3)</option>
-          <option value="KE_LAMU" id="optKeLamu">كينيا — لامو (أمو) / Kenya — Lamu / Amu (UTC+3)</option>
-          <option value="TZ_DAR" id="optTzDar">تنزانيا — دار السلام / Tanzania — Dar es Salaam (UTC+3)</option>
-          <option value="TZ_TANGA" id="optTzTanga">تنزانيا — تانغا / Tanzania — Tanga (UTC+3)</option>
-          <option value="GULF" id="optGulf">منطقة الخليج</option>
-          <option value="MUSLIM_WORLD_LEAGUE" id="optMwl">رابطة العالم الإسلامي</option>
-          <option value="UMM_AL_QURA" id="optUmm">أم القرى</option>
-          <option value="EGYPTIAN" id="optEgy">الهيئة المصرية العامة للمساحة</option>
-          <option value="KARACHI" id="optKar">جامعة العلوم الإسلامية، كراتشي</option>
+        <span id="lblCalcMode">وضع الحساب / Calculation Mode</span>
+        <select id="calcModeSelect">
+          <option value="offline">حساب محلي (بدون إنترنت) / Offline Math</option>
+          <option value="api">عبر الإنترنت / Online API (AlAdhan)</option>
         </select>
       </label>
+
+      <div class="field">
+        <button type="button" id="gpsDetectBtn">تحديد الموقع تلقائياً (GPS) / Use My GPS</button>
+        <div id="gpsStatus" style="font-size: 0.85rem; margin-top: 6px; opacity: 0.85;"></div>
+      </div>
+		
       <div class="field-grid-2">
         <label class="field">
           <span id="lblSchool">مذهب حساب العصر</span>
@@ -622,6 +632,9 @@ window.onerror = function(msg, url, line) {
   };
 
   var DEFAULT_SETTINGS = {
+	calcMode: "offline",
+  	timeZone: "Asia/Muscat",
+  	countryCode: "OM",
     lang: "ar", haramVoice: "MAKKI", city: DEFAULT_CITY_AR,
     lat: 23.6318, lon: 58.1387, clockFormat: "12", method: "OMAN_MARA",
     school: 0, jumaTime: "12:35", password: DEFAULT_PASSWORD,
@@ -897,7 +910,16 @@ window.onerror = function(msg, url, line) {
 
   function getJurisdictionTzOffset() {
     var prof = JURISDICTION_PROFILES[settings.method];
-    return prof ? prof.tz : 4;
+    if (prof && Number.isFinite(Number(prof.tz))) return prof.tz;
+    if (settings.timeZone) {
+      try {
+        var now = new Date();
+        var utcDate = new Date(now.toLocaleString("en-US", { timeZone: "UTC" }));
+        var tzDate = new Date(now.toLocaleString("en-US", { timeZone: settings.timeZone }));
+        return (tzDate - utcDate) / 3600000;
+      } catch (e) {}
+    }
+    return 4;
   }
 
   function omanNow() {
@@ -932,6 +954,9 @@ window.onerror = function(msg, url, line) {
         lat: isValidCoordinates(lat, lon) ? lat : DEFAULT_SETTINGS.lat,
         lon: isValidCoordinates(lat, lon) ? lon : DEFAULT_SETTINGS.lon,
         clockFormat: parsed.clockFormat === "24" ? "24" : "12",
+        calcMode: parsed.calcMode === "api" ? "api" : "offline",
+        timeZone: typeof parsed.timeZone === "string" && parsed.timeZone.trim() ? parsed.timeZone.trim() : DEFAULT_SETTINGS.timeZone,
+        countryCode: typeof parsed.countryCode === "string" && parsed.countryCode.trim() ? parsed.countryCode.trim().toUpperCase() : DEFAULT_SETTINGS.countryCode,
         method: parsed.method || DEFAULT_SETTINGS.method,
         school: Number(parsed.school) === 1 ? 1 : 0,
         jumaTime: validJuma, password: savedPw,
@@ -952,8 +977,24 @@ window.onerror = function(msg, url, line) {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
   }
 
-  var settings = loadSettings();
+var settings = loadSettings();
   activeTzOffset = getJurisdictionTzOffset();
+
+  var COUNTRY_METHODS = {
+    OM: { label: "Umm al-Qura (Makkah / Oman)", api: 4, offline: "UmmAlQura", school: "shafi" },
+    SA: { label: "Umm al-Qura (Makkah)", api: 4, offline: "UmmAlQura", school: "shafi" },
+    AE: { label: "Dubai / UAE", api: 16, offline: "Dubai", school: "shafi" },
+    KW: { label: "Kuwait", api: 9, offline: "Kuwait", school: "shafi" },
+    QA: { label: "Qatar", api: 10, offline: "Qatar", school: "shafi" },
+    EG: { label: "Egyptian General Authority", api: 5, offline: "Egyptian", school: "shafi" },
+    TR: { label: "Diyanet (Turkey)", api: 13, offline: "Turkey", school: "shafi" },
+    PK: { label: "Karachi (Hanafi)", api: 1, offline: "Karachi", school: "hanafi" },
+    IN: { label: "Karachi (Hanafi)", api: 1, offline: "Karachi", school: "hanafi" },
+    SG: { label: "MUIS (Singapore)", api: 11, offline: "Singapore", school: "shafi" },
+    US: { label: "ISNA (North America)", api: 2, offline: "NorthAmerica", school: "shafi" },
+    CA: { label: "ISNA (North America)", api: 2, offline: "NorthAmerica", school: "shafi" },
+    DEFAULT: { label: "Muslim World League (MWL)", api: 3, offline: "MuslimWorldLeague", school: "shafi" }
+  };
 
   function refreshCustomAudioLabels(haramKey) {
     var tr = t(), profile = HARAM_AUDIO_PROFILES[haramKey] || HARAM_AUDIO_PROFILES.MAKKI;
@@ -1458,8 +1499,23 @@ function updateClock() {
         return;
       }
 
+      // If user chose Offline mode, stop here and use the local calculation we just applied
+      if (settings.calcMode === "offline") {
+        renderHijriDate();
+        $("displayLocation").textContent = settings.city;
+        $("status").textContent = tr.statusLoaded(
+          settings.city,
+          (tr.methods[settings.method] || settings.method) + (settings.lang === "ar" ? " (حساب محلي)" : " (Offline)"),
+          tr.haramShort[settings.haramVoice]
+        );
+        updateCountdown();
+        return;
+      }
+
+      // Otherwise, fetch from AlAdhan API (with automatic offline fallback on error)
       var prof = JURISDICTION_PROFILES[settings.method];
-      var methodId = prof ? prof.methodId : ({ MUSLIM_WORLD_LEAGUE: 3, UMM_AL_QURA: 4, EGYPTIAN: 5, KARACHI: 1, GULF: 8 }[settings.method] || 3);
+      var cm = COUNTRY_METHODS[settings.countryCode] || COUNTRY_METHODS.DEFAULT;
+      var methodId = prof ? prof.methodId : ({ MUSLIM_WORLD_LEAGUE: 3, UMM_AL_QURA: 4, EGYPTIAN: 5, KARACHI: 1, GULF: 8 }[settings.method] || cm.api || 3);
       var tuneParam = prof ? prof.tune : "";
       var baseQuery = "?latitude=" + settings.lat + "&longitude=" + settings.lon + "&method=" + methodId + "&school=" + settings.school + tuneParam;
 
@@ -1482,7 +1538,11 @@ function updateClock() {
         $("status").textContent = tr.statusLoaded(settings.city, (tr.methods[settings.method] || settings.method), tr.haramShort[settings.haramVoice]);
         updateCountdown();
       }).catch(function() {
-        $("status").textContent = tr.statusLoaded(settings.city, (tr.methods[settings.method] || settings.method) + (settings.lang === "ar" ? " (حساب محلي)" : " (Offline)"), tr.haramShort[settings.haramVoice]);
+        $("status").textContent = tr.statusLoaded(
+          settings.city,
+          (tr.methods[settings.method] || settings.method) + (settings.lang === "ar" ? " (حساب محلي)" : " (Offline)"),
+          tr.haramShort[settings.haramVoice]
+        );
       });
     });
   }
@@ -1626,18 +1686,31 @@ function updateClock() {
     $("resetDefaults").addEventListener("click", function() { $("settingsError").textContent = ""; var r = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); r.customFileNames = settings.customFileNames; populateSettingsForm(r); });
     $("cancelSettings").addEventListener("click", function() { $("settingsModal").classList.remove("show"); });
     $("settingsModal").addEventListener("click", function(e) { if (e.target === $("settingsModal")) $("settingsModal").classList.remove("show"); });
+
     $("saveSettings").addEventListener("click", function() {
       var lat = Number($("latInput").value.trim()), lon = Number($("lonInput").value.trim()), newPw = $("newPwInput").value.trim();
       if (!newPw) { switchTab("tabGeneral"); $("settingsError").textContent = t().emptyPassword; return; }
       if ($("latInput").value.trim() === "" || $("lonInput").value.trim() === "" || !isValidCoordinates(lat, lon)) { switchTab("tabLocation"); $("settingsError").textContent = t().invalidCoords; return; }
+
+      // Capture previous coordinates BEFORE overwriting settings
+      var prevLat = settings.lat;
+      var prevLon = settings.lon;
+      var coordsChanged = Math.abs(lat - prevLat) > 0.0001 || Math.abs(lon - prevLon) > 0.0001;
+
       var chosenLang = $("langSelect").value === "en" ? "en" : "ar";
       $("settingsError").textContent = "";
       settings = {
         lang: chosenLang,
         haramVoice: ["MAKKI", "MADINA", "AQSA"].indexOf($("haramVoiceSelect").value) !== -1 ? $("haramVoiceSelect").value : "MAKKI",
         city: $("cityInput").value.trim() || (chosenLang === "ar" ? DEFAULT_CITY_AR : DEFAULT_CITY_EN),
-        lat: lat, lon: lon, clockFormat: $("clockFormat").value === "24" ? "24" : "12",
-        method: $("methodInput").value, school: Number($("schoolInput").value) === 1 ? 1 : 0,
+        lat: lat,
+        lon: lon,
+        clockFormat: $("clockFormat").value === "24" ? "24" : "12",
+        calcMode: $("calcModeSelect") ? ($("calcModeSelect").value === "api" ? "api" : "offline") : (settings.calcMode || "offline"),
+        timeZone: settings.timeZone || DEFAULT_SETTINGS.timeZone,
+        countryCode: settings.countryCode || DEFAULT_SETTINGS.countryCode,
+        method: $("methodInput").value,
+        school: Number($("schoolInput").value) === 1 ? 1 : 0,
         jumaTime: /^\d{1,2}:\d{2}$/.test($("jumaTimeInput").value) ? $("jumaTimeInput").value : DEFAULT_SETTINGS.jumaTime,
         password: newPw,
         iqamaOffsets: {
@@ -1650,8 +1723,30 @@ function updateClock() {
         hijriOffset: Math.max(-2, Math.min(2, Number($("hijriOffsetSelect").value) || 0)),
         customFileNames: settings.customFileNames || {}
       };
-      saveSettingsToStorage(settings); $("settingsModal").classList.remove("show"); applyLanguageUI(); loadSchedule();
+
+      saveSettingsToStorage(settings);
+      $("settingsModal").classList.remove("show");
+      applyLanguageUI();
+
+      if (coordsChanged) {
+        detectLocationAndJurisdiction(settings.lat, settings.lon);
+      } else {
+        activeTzOffset = getJurisdictionTzOffset();
+        loadSchedule();
+      }
     });
+
+    if ($("gpsDetectBtn")) {
+      $("gpsDetectBtn").addEventListener("click", handleGpsDetect);
+    }
+    if ($("calcModeSelect")) {
+      $("calcModeSelect").value = settings.calcMode || "offline";
+      $("calcModeSelect").addEventListener("change", function() {
+        settings.calcMode = this.value === "api" ? "api" : "offline";
+        saveSettingsToStorage(settings);
+        loadSchedule();
+      });
+    }
   }
 
   bindEvents();
