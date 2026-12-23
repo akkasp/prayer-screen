@@ -1551,10 +1551,9 @@ Promise.all([
           settings.city,
           (tr.methods[settings.method] || settings.method) + modeLabel,
           tr.haramShort[settings.haramVoice]
-        );
+        });
       });
   }
-			}
 
   function stopAllAudio() {
     if (activeCutoffTimer) { clearTimeout(activeCutoffTimer); activeCutoffTimer = null; }
