@@ -1859,49 +1859,7 @@ Promise.all([
       }
     });
 			
-      // Capture previous coordinates BEFORE overwriting settings
-      var prevLat = settings.lat;
-      var prevLon = settings.lon;
-      var coordsChanged = Math.abs(lat - prevLat) > 0.0001 || Math.abs(lon - prevLon) > 0.0001;
-
-      var chosenLang = $("langSelect").value === "en" ? "en" : "ar";
-      $("settingsError").textContent = "";
-      settings = {
-        lang: chosenLang,
-        haramVoice: ["MAKKI", "MADINA", "AQSA"].indexOf($("haramVoiceSelect").value) !== -1 ? $("haramVoiceSelect").value : "MAKKI",
-        city: $("cityInput").value.trim() || (chosenLang === "ar" ? DEFAULT_CITY_AR : DEFAULT_CITY_EN),
-        lat: lat,
-        lon: lon,
-        clockFormat: $("clockFormat").value === "24" ? "24" : "12",
-        calcMode: $("calcModeSelect") ? ($("calcModeSelect").value === "api" ? "api" : "offline") : (settings.calcMode || "offline"),
-        timeZone: settings.timeZone || DEFAULT_SETTINGS.timeZone,
-        countryCode: settings.countryCode || DEFAULT_SETTINGS.countryCode,
-        method: $("methodInput").value,
-        school: Number($("schoolInput").value) === 1 ? 1 : 0,
-        jumaTime: /^\d{1,2}:\d{2}$/.test($("jumaTimeInput").value) ? $("jumaTimeInput").value : DEFAULT_SETTINGS.jumaTime,
-        password: newPw,
-        iqamaOffsets: {
-          Fajr: sanitizeOffset($("iqamaFajr").value, DEFAULT_SETTINGS.iqamaOffsets.Fajr),
-          Dhuhr: sanitizeOffset($("iqamaDhuhr").value, DEFAULT_SETTINGS.iqamaOffsets.Dhuhr),
-          Asr: sanitizeOffset($("iqamaAsr").value, DEFAULT_SETTINGS.iqamaOffsets.Asr),
-          Maghrib: sanitizeOffset($("iqamaMaghrib").value, DEFAULT_SETTINGS.iqamaOffsets.Maghrib),
-          Isha: sanitizeOffset($("iqamaIsha").value, DEFAULT_SETTINGS.iqamaOffsets.Isha)
-        },
-        hijriOffset: Math.max(-2, Math.min(2, Number($("hijriOffsetSelect").value) || 0)),
-        customFileNames: settings.customFileNames || {}
-      };
-
-      saveSettingsToStorage(settings);
-      $("settingsModal").classList.remove("show");
-      applyLanguageUI();
-
-      if (coordsChanged) {
-        detectLocationAndJurisdiction(settings.lat, settings.lon);
-      } else {
-        activeTzOffset = getJurisdictionTzOffset();
-        loadSchedule();
-      }
-    });
+      
 
     if ($("gpsDetectBtn")) {
       $("gpsDetectBtn").addEventListener("click", handleGpsDetect);
