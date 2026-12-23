@@ -1616,6 +1616,77 @@ function updateClock() {
   function openPasswordPrompt() { $("pwError").textContent = ""; $("pwInput").value = ""; $("pwInput").type = "password"; $("togglePwVisBtn").textContent = t().showPw; $("passwordModal").classList.add("show"); setTimeout(function() { $("pwInput").focus(); }, 40); }
   function openSettingsModal() { $("settingsError").textContent = ""; switchTab("tabGeneral"); populateSettingsForm(settings); $("settingsModal").classList.add("show"); }
 
+
+	// Detects city, country code, and timezone from coordinates, then selects the matching jurisdiction
+  function detectLocationAndJurisdiction(lat, lon) {
+    var statusEl = $("gpsStatus");
+    if (statusEl) statusEl.textContent = settings.lang === "ar" ? "جاري تحديد الدولة والمنطقة الزمنية..." : "Detecting country & timezone...";
+
+    var geoUrl = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=" + settings.lang;
+    var tzUrl = "https://timeapi.io/api/TimeZone/coordinate?latitude=" + lat + "&longitude=" + lon;
+
+    Promise.all([
+      fetch(geoUrl).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+      fetch(tzUrl).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+    ]).then(function(results) {
+      var geo = results[0];
+      var tz = results[1];
+
+      settings.lat = Number(lat.toFixed(4));
+      settings.lon = Number(lon.toFixed(4));
+
+      if (geo) {
+        if (geo.city || geo.locality) settings.city = geo.city || geo.locality;
+        if (geo.countryCode) settings.countryCode = geo.countryCode.toUpperCase();
+      }
+
+      if (tz && tz.timeZone) {
+        settings.timeZone = tz.timeZone;
+      } else {
+        try { settings.timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+      }
+
+      var cm = (typeof COUNTRY_METHODS !== "undefined" && (COUNTRY_METHODS[settings.countryCode] || COUNTRY_METHODS.DEFAULT))
+        || { label: "MWL", api: 3, offline: "MuslimWorldLeague", school: "shafi" };
+      settings.school = cm.school === "hanafi" ? 1 : 0;
+
+      if ($("latInput")) $("latInput").value = settings.lat;
+      if ($("lonInput")) $("lonInput").value = settings.lon;
+      if ($("cityInput")) $("cityInput").value = settings.city;
+      if ($("calcModeSelect")) $("calcModeSelect").value = settings.calcMode;
+
+      saveSettingsToStorage(settings);
+      activeTzOffset = getJurisdictionTzOffset();
+      loadSchedule();
+
+      if (statusEl) {
+        statusEl.textContent = (settings.lang === "ar" ? "تم التحديد: " : "Detected: ") +
+          settings.city + " (" + settings.countryCode + ") · " + settings.timeZone + " · " + cm.label;
+      }
+    });
+  }
+
+  // Triggered when the user clicks "Use My GPS"
+  function handleGpsDetect() {
+    var statusEl = $("gpsStatus");
+    if (!navigator.geolocation) {
+      if (statusEl) statusEl.textContent = settings.lang === "ar" ? "الموقع الجغرافي غير مدعوم في هذا المتصفح" : "Geolocation is not supported by this browser.";
+      return;
+    }
+    if (statusEl) statusEl.textContent = settings.lang === "ar" ? "جاري الحصول على إحداثيات GPS..." : "Getting GPS coordinates...";
+
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        detectLocationAndJurisdiction(pos.coords.latitude, pos.coords.longitude);
+      },
+      function(err) {
+        if (statusEl) statusEl.textContent = (settings.lang === "ar" ? "تعذر الحصول على الموقع: " : "GPS error: ") + err.message;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+	
   function bindEvents() {
     $("kaabaSettingsTrigger").addEventListener("click", openPasswordPrompt);
     $("togglePwVisBtn").addEventListener("click", function() { var inp = $("pwInput"), show = inp.type === "password"; inp.type = show ? "text" : "password"; $("togglePwVisBtn").textContent = show ? t().hidePw : t().showPw; });
