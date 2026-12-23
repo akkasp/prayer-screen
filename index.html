@@ -1618,9 +1618,46 @@ function updateClock() {
 
 
 	// Detects city, country code, and timezone from coordinates, then selects the matching jurisdiction
+  function setGpsBusy(isBusy) {
+    var saveBtn = $("saveSettings");
+    var gpsBtn = $("gpsDetectBtn");
+    if (saveBtn) {
+      saveBtn.disabled = isBusy;
+      saveBtn.style.opacity = isBusy ? "0.5" : "";
+      saveBtn.style.cursor = isBusy ? "not-allowed" : "";
+    }
+    if (gpsBtn) {
+      gpsBtn.disabled = isBusy;
+      gpsBtn.style.opacity = isBusy ? "0.7" : "";
+    }
+  }
+
+  function mapCountryMethodToSelectValue(countryCode, cm) {
+    if (countryCode === "OM") return "OMAN_MARA";
+    var map = {
+      UmmAlQura: "UMM_AL_QURA",
+      MuslimWorldLeague: "MUSLIM_WORLD_LEAGUE",
+      Egyptian: "EGYPTIAN",
+      Karachi: "KARACHI",
+      MoonsightingCommittee: "MOONSIGHTING",
+      Gulf: "GULF"
+    };
+    if (cm && map[cm.offline]) return map[cm.offline];
+    if (cm && cm.api === 4) return "UMM_AL_QURA";
+    if (cm && cm.api === 5) return "EGYPTIAN";
+    if (cm && cm.api === 1) return "KARACHI";
+    if (cm && cm.api === 8) return "GULF";
+    return "MUSLIM_WORLD_LEAGUE";
+  }
+
   function detectLocationAndJurisdiction(lat, lon) {
     var statusEl = $("gpsStatus");
-    if (statusEl) statusEl.textContent = settings.lang === "ar" ? "جاري تحديد الدولة والمنطقة الزمنية..." : "Detecting country & timezone...";
+    setGpsBusy(true);
+    if (statusEl) {
+      statusEl.textContent = settings.lang === "ar"
+        ? "جاري تحديد الدولة والمنطقة الزمنية..."
+        : "Detecting country & timezone...";
+    }
 
     var geoUrl = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=" + settings.lang;
     var tzUrl = "https://timeapi.io/api/TimeZone/coordinate?latitude=" + lat + "&longitude=" + lon;
@@ -1632,47 +1669,53 @@ function updateClock() {
       var geo = results[0];
       var tz = results[1];
 
-      settings.lat = Number(lat.toFixed(4));
-      settings.lon = Number(lon.toFixed(4));
+      var detectedLat = Number(lat.toFixed(4));
+      var detectedLon = Number(lon.toFixed(4));
+      var detectedCity = (geo && (geo.city || geo.locality)) ? (geo.city || geo.locality) : settings.city;
+      var detectedCountry = (geo && geo.countryCode) ? geo.countryCode.toUpperCase() : settings.countryCode;
 
-      if (geo) {
-        if (geo.city || geo.locality) settings.city = geo.city || geo.locality;
-        if (geo.countryCode) settings.countryCode = geo.countryCode.toUpperCase();
-      }
-
+      var detectedTz = settings.timeZone;
       if (tz && tz.timeZone) {
-        settings.timeZone = tz.timeZone;
+        detectedTz = tz.timeZone;
       } else {
-        try { settings.timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+        try { detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
       }
 
-      var cm = (typeof COUNTRY_METHODS !== "undefined" && (COUNTRY_METHODS[settings.countryCode] || COUNTRY_METHODS.DEFAULT))
+      var cm = (typeof COUNTRY_METHODS !== "undefined" && (COUNTRY_METHODS[detectedCountry] || COUNTRY_METHODS.DEFAULT))
         || { label: "MWL", api: 3, offline: "MuslimWorldLeague", school: "shafi" };
-      settings.school = cm.school === "hanafi" ? 1 : 0;
+      var detectedSchool = cm.school === "hanafi" ? 1 : 0;
+      var detectedMethod = mapCountryMethodToSelectValue(detectedCountry, cm);
 
-      if ($("latInput")) $("latInput").value = settings.lat;
-      if ($("lonInput")) $("lonInput").value = settings.lon;
-      if ($("cityInput")) $("cityInput").value = settings.city;
-      if ($("calcModeSelect")) $("calcModeSelect").value = settings.calcMode;
+      // Update form inputs only (nothing is committed until Save is clicked)
+      if ($("latInput")) $("latInput").value = detectedLat;
+      if ($("lonInput")) $("lonInput").value = detectedLon;
+      if ($("cityInput")) $("cityInput").value = detectedCity;
+      if ($("methodInput")) $("methodInput").value = detectedMethod;
+      if ($("schoolInput")) $("schoolInput").value = String(detectedSchool);
+      if ($("calcModeSelect")) $("calcModeSelect").value = settings.calcMode || "offline";
 
-      saveSettingsToStorage(settings);
-      activeTzOffset = getJurisdictionTzOffset();
-      loadSchedule();
+      // Store detected metadata temporarily so Save can commit them
+      settings._pendingTimeZone = detectedTz;
+      settings._pendingCountryCode = detectedCountry;
 
       if (statusEl) {
         statusEl.textContent = (settings.lang === "ar" ? "تم التحديد: " : "Detected: ") +
-          settings.city + " (" + settings.countryCode + ") · " + settings.timeZone + " · " + cm.label;
+          detectedCity + " (" + detectedCountry + ") · " + detectedTz + " · " + cm.label +
+          (settings.lang === "ar" ? " — اضغط حفظ للتطبيق" : " — Click Save to apply");
       }
+    }).finally(function() {
+      setGpsBusy(false);
     });
   }
 
-  // Triggered when the user clicks "Use My GPS"
   function handleGpsDetect() {
     var statusEl = $("gpsStatus");
     if (!navigator.geolocation) {
       if (statusEl) statusEl.textContent = settings.lang === "ar" ? "الموقع الجغرافي غير مدعوم في هذا المتصفح" : "Geolocation is not supported by this browser.";
       return;
     }
+
+    setGpsBusy(true);
     if (statusEl) statusEl.textContent = settings.lang === "ar" ? "جاري الحصول على إحداثيات GPS..." : "Getting GPS coordinates...";
 
     navigator.geolocation.getCurrentPosition(
@@ -1680,6 +1723,7 @@ function updateClock() {
         detectLocationAndJurisdiction(pos.coords.latitude, pos.coords.longitude);
       },
       function(err) {
+        setGpsBusy(false);
         if (statusEl) statusEl.textContent = (settings.lang === "ar" ? "تعذر الحصول على الموقع: " : "GPS error: ") + err.message;
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -1764,6 +1808,49 @@ function updateClock() {
       if (!newPw) { switchTab("tabGeneral"); $("settingsError").textContent = t().emptyPassword; return; }
       if ($("latInput").value.trim() === "" || $("lonInput").value.trim() === "" || !isValidCoordinates(lat, lon)) { switchTab("tabLocation"); $("settingsError").textContent = t().invalidCoords; return; }
 
+      var prevLat = settings.lat;
+      var prevLon = settings.lon;
+      var coordsChanged = Math.abs(lat - prevLat) > 0.0001 || Math.abs(lon - prevLon) > 0.0001;
+
+      var chosenLang = $("langSelect").value === "en" ? "en" : "ar";
+      $("settingsError").textContent = "";
+      settings = {
+        lang: chosenLang,
+        haramVoice: ["MAKKI", "MADINA", "AQSA"].indexOf($("haramVoiceSelect").value) !== -1 ? $("haramVoiceSelect").value : "MAKKI",
+        city: $("cityInput").value.trim() || (chosenLang === "ar" ? DEFAULT_CITY_AR : DEFAULT_CITY_EN),
+        lat: lat,
+        lon: lon,
+        clockFormat: $("clockFormat").value === "24" ? "24" : "12",
+        calcMode: $("calcModeSelect") ? ($("calcModeSelect").value === "api" ? "api" : "offline") : (settings.calcMode || "offline"),
+        timeZone: settings._pendingTimeZone || settings.timeZone || DEFAULT_SETTINGS.timeZone,       // <-- RIGHT HERE
+        countryCode: settings._pendingCountryCode || settings.countryCode || DEFAULT_SETTINGS.countryCode, // <-- RIGHT HERE
+        method: $("methodInput").value,
+        school: Number($("schoolInput").value) === 1 ? 1 : 0,
+        jumaTime: /^\d{1,2}:\d{2}$/.test($("jumaTimeInput").value) ? $("jumaTimeInput").value : DEFAULT_SETTINGS.jumaTime,
+        password: newPw,
+        iqamaOffsets: {
+          Fajr: sanitizeOffset($("iqamaFajr").value, DEFAULT_SETTINGS.iqamaOffsets.Fajr),
+          Dhuhr: sanitizeOffset($("iqamaDhuhr").value, DEFAULT_SETTINGS.iqamaOffsets.Dhuhr),
+          Asr: sanitizeOffset($("iqamaAsr").value, DEFAULT_SETTINGS.iqamaOffsets.Asr),
+          Maghrib: sanitizeOffset($("iqamaMaghrib").value, DEFAULT_SETTINGS.iqamaOffsets.Maghrib),
+          Isha: sanitizeOffset($("iqamaIsha").value, DEFAULT_SETTINGS.iqamaOffsets.Isha)
+        },
+        hijriOffset: Math.max(-2, Math.min(2, Number($("hijriOffsetSelect").value) || 0)),
+        customFileNames: settings.customFileNames || {}
+      };
+
+      saveSettingsToStorage(settings);
+      $("settingsModal").classList.remove("show");
+      applyLanguageUI();
+
+      if (coordsChanged) {
+        detectLocationAndJurisdiction(settings.lat, settings.lon);
+      } else {
+        activeTzOffset = getJurisdictionTzOffset();
+        loadSchedule();
+      }
+    });
+			
       // Capture previous coordinates BEFORE overwriting settings
       var prevLat = settings.lat;
       var prevLon = settings.lon;
