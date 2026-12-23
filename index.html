@@ -1550,7 +1550,8 @@ Promise.all([
         $("status").textContent = tr.statusLoaded(
           settings.city,
           (tr.methods[settings.method] || settings.method) + modeLabel,
-          tr.haramShort[settings.haramVoice]
+          tr.haramShort[settings.haramVoice]	
+			);
         });
       });
   }
