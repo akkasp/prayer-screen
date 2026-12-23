@@ -1621,9 +1621,27 @@ Promise.all([
     refreshCustomAudioLabels(cfg.haramVoice);
     refreshTimetableStatus(cfg.method);
   }
-  function openPasswordPrompt() { $("pwError").textContent = ""; $("pwInput").value = ""; $("pwInput").type = "password"; $("togglePwVisBtn").textContent = t().showPw; $("passwordModal").classList.add("show"); setTimeout(function() { $("pwInput").focus(); }, 40); }
-  function openSettingsModal() { $("settingsError").textContent = ""; switchTab("tabGeneral"); populateSettingsForm(settings); $("settingsModal").classList.add("show"); }
+  function openPasswordPrompt() {
+    $("pwError").textContent = "";
+    $("pwInput").value = "";
+    $("pwInput").type = "password";
+    $("togglePwVisBtn").textContent = t().showPw;
+    var modal = $("passwordModal");
+    modal.classList.add("show");
+    modal.style.display = "flex";
+    setTimeout(function() {
+      try { $("pwInput").focus(); } catch (e) {}
+    }, 40);
+  }
 
+  function openSettingsModal() {
+    $("settingsError").textContent = "";
+    switchTab("tabGeneral");
+    populateSettingsForm(settings);
+    var modal = $("settingsModal");
+    modal.classList.add("show");
+    modal.style.display = "flex";
+  }
 
 	// Detects city, country code, and timezone from coordinates, then selects the matching jurisdiction
   function setGpsBusy(isBusy) {
@@ -1738,13 +1756,34 @@ Promise.all([
     );
   }
 
-	
-  function bindEvents() {
+	function bindEvents() {
     $("kaabaSettingsTrigger").addEventListener("click", openPasswordPrompt);
-    $("togglePwVisBtn").addEventListener("click", function() { var inp = $("pwInput"), show = inp.type === "password"; inp.type = show ? "text" : "password"; $("togglePwVisBtn").textContent = show ? t().hidePw : t().showPw; });
-    $("cancelPwBtn").addEventListener("click", function() { $("passwordModal").classList.remove("show"); });
-    $("passwordModal").addEventListener("click", function(e) { if (e.target === $("passwordModal")) $("passwordModal").classList.remove("show"); });
-    $("passwordForm").addEventListener("submit", function(e) { e.preventDefault(); if ($("pwInput").value === (settings.password || DEFAULT_PASSWORD)) { $("passwordModal").classList.remove("show"); openSettingsModal(); } else { $("pwError").textContent = t().pwIncorrect; $("pwInput").select(); } });
+    $("togglePwVisBtn").addEventListener("click", function() {
+      var inp = $("pwInput"), show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      $("togglePwVisBtn").textContent = show ? t().hidePw : t().showPw;
+    });
+    $("cancelPwBtn").addEventListener("click", function() {
+      $("passwordModal").classList.remove("show");
+      $("passwordModal").style.display = "none";
+    });
+    $("passwordModal").addEventListener("click", function(e) {
+      if (e.target === $("passwordModal")) {
+        $("passwordModal").classList.remove("show");
+        $("passwordModal").style.display = "none";
+      }
+    });
+    $("passwordForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      if ($("pwInput").value === (settings.password || DEFAULT_PASSWORD)) {
+        $("passwordModal").classList.remove("show");
+        $("passwordModal").style.display = "none";
+        openSettingsModal();
+      } else {
+        $("pwError").textContent = t().pwIncorrect;
+        $("pwInput").select();
+      }
+    });
     document.querySelectorAll(".tab-btn").forEach(function(btn) { btn.addEventListener("click", function() { switchTab(btn.dataset.tab); }); });
     $("haramVoiceSelect").addEventListener("change", function() { refreshCustomAudioLabels($("haramVoiceSelect").value); });
     $("methodInput").addEventListener("change", function() { refreshTimetableStatus($("methodInput").value); });
@@ -1808,8 +1847,16 @@ Promise.all([
     });
     document.addEventListener("fullscreenchange", function() { $("fullscreenBtn").textContent = document.fullscreenElement ? t().exitFullScreen : t().fullScreen; });
     $("resetDefaults").addEventListener("click", function() { $("settingsError").textContent = ""; var r = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); r.customFileNames = settings.customFileNames; populateSettingsForm(r); });
-    $("cancelSettings").addEventListener("click", function() { $("settingsModal").classList.remove("show"); });
-    $("settingsModal").addEventListener("click", function(e) { if (e.target === $("settingsModal")) $("settingsModal").classList.remove("show"); });
+    $("cancelSettings").addEventListener("click", function() {
+      $("settingsModal").classList.remove("show");
+      $("settingsModal").style.display = "none";
+    });
+    $("settingsModal").addEventListener("click", function(e) {
+      if (e.target === $("settingsModal")) {
+        $("settingsModal").classList.remove("show");
+        $("settingsModal").style.display = "none";
+      }
+    });
 
     $("saveSettings").addEventListener("click", function() {
       var lat = Number($("latInput").value.trim()), lon = Number($("lonInput").value.trim()), newPw = $("newPwInput").value.trim();
@@ -1830,8 +1877,8 @@ Promise.all([
         lon: lon,
         clockFormat: $("clockFormat").value === "24" ? "24" : "12",
         calcMode: $("calcModeSelect") ? ($("calcModeSelect").value === "api" ? "api" : "offline") : (settings.calcMode || "offline"),
-        timeZone: settings._pendingTimeZone || settings.timeZone || DEFAULT_SETTINGS.timeZone,       // <-- RIGHT HERE
-        countryCode: settings._pendingCountryCode || settings.countryCode || DEFAULT_SETTINGS.countryCode, // <-- RIGHT HERE
+        timeZone: settings._pendingTimeZone || settings.timeZone || DEFAULT_SETTINGS.timeZone,
+        countryCode: settings._pendingCountryCode || settings.countryCode || DEFAULT_SETTINGS.countryCode,
         method: $("methodInput").value,
         school: Number($("schoolInput").value) === 1 ? 1 : 0,
         jumaTime: /^\d{1,2}:\d{2}$/.test($("jumaTimeInput").value) ? $("jumaTimeInput").value : DEFAULT_SETTINGS.jumaTime,
@@ -1849,6 +1896,7 @@ Promise.all([
 
       saveSettingsToStorage(settings);
       $("settingsModal").classList.remove("show");
+      $("settingsModal").style.display = "none";
       applyLanguageUI();
 
       if (coordsChanged) {
@@ -1858,8 +1906,6 @@ Promise.all([
         loadSchedule();
       }
     });
-			
-      
 
     if ($("gpsDetectBtn")) {
       $("gpsDetectBtn").addEventListener("click", handleGpsDetect);
@@ -1884,3 +1930,4 @@ Promise.all([
 </script>
 </body>
 </html>
+  
