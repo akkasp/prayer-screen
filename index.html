@@ -1504,7 +1504,7 @@ function updateClock() {
       if (settings.calcMode === "offline") {
         renderHijriDate();
         $("displayLocation").textContent = settings.city;
-        
+		  $("status").textContent = tr.statusLoaded(        
           settings.city,
           (tr.methods[settings.method] || settings.method) + (settings.lang === "ar" ? " (حساب محلي)" : " (Offline)"),
           tr.haramShort[settings.haramVoice]
