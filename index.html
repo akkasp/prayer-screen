@@ -453,29 +453,30 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
         </select>
       </label>
 
-<label class="field">
-  <span id="lblMethod">طريقة حساب المواقيت / Calculation Method</span>
-  <select id="methodInput">
-    <option value="OMAN_MARA">سلطنة عُمان (MARA)</option>
-    <option value="UMM_AL_QURA">أم القرى / Umm al-Qura (Makkah)</option>
-    <option value="MOONSIGHTING">لجنة رؤية الهلال / Moonsighting</option>
-    <option value="MUSLIM_WORLD_LEAGUE">رابطة العالم الإسلامي / Muslim World League</option>
-    <option value="EGYPTIAN">الهيئة المصرية / Egyptian General Authority</option>
-    <option value="KARACHI">جامعة كراتشي / Karachi</option>
-    <option value="GULF">منطقة الخليج / Gulf Region</option>
-  </select>
-</label>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <label class="field" style="margin: 0;">
+          <span id="lblMethod">طريقة حساب المواقيت / Calculation Method</span>
+          <select id="methodInput">
+            <option value="OMAN_MARA">سلطنة عُمان (MARA)</option>
+            <option value="UMM_AL_QURA">أم القرى / Umm al-Qura (Makkah)</option>
+            <option value="MOONSIGHTING">لجنة رؤية الهلال / Moonsighting</option>
+            <option value="MUSLIM_WORLD_LEAGUE">رابطة العالم الإسلامي / Muslim World League</option>
+            <option value="EGYPTIAN">الهيئة المصرية / Egyptian General Authority</option>
+            <option value="KARACHI">جامعة كراتشي / Karachi</option>
+            <option value="GULF">منطقة الخليج / Gulf Region</option>
+          </select>
+        </label>
 
-      <!-- PASTE THE NEW CONTROLS RIGHT HERE -->
-      <label class="field">
-        <span id="lblCalcMode">وضع الحساب / Calculation Mode</span>
-        <select id="calcModeSelect">
-          <option value="offline">حساب محلي (بدون إنترنت) / Offline Math</option>
-          <option value="api">عبر الإنترنت / Online API (AlAdhan)</option>
-        </select>
-      </label>
+        <label class="field" style="margin: 0;">
+          <span id="lblCalcMode">وضع الحساب / Calculation Mode</span>
+          <select id="calcModeSelect">
+            <option value="offline">حساب محلي (بدون إنترنت) / Offline Math</option>
+            <option value="api">عبر الإنترنت / Online API (AlAdhan)</option>
+          </select>
+        </label>
+      </div>
 
-      <div class="field">
+      <div class="field" style="margin-top: 12px;">
         <button type="button" id="gpsDetectBtn">تحديد الموقع تلقائياً (GPS) / Use My GPS</button>
         <div id="gpsStatus" style="font-size: 0.85rem; margin-top: 6px; opacity: 0.85;"></div>
       </div>
