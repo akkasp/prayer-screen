@@ -218,12 +218,53 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
 .prayer.next .ptime{color:#ffffff;font-weight:700;text-shadow:0 0 14px rgba(249,115,22,.45)}
 .prayer.next .iqama{border-top-color:rgba(253,186,116,.32);color:var(--orange-bright);font-weight:700}
 
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal.show{display:flex}
-.dialog{width:min(640px,100%);max-height:92vh;overflow-y:auto;background:#102235;border:1px solid var(--line);border-radius:16px;padding:20px 24px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-.dialog.password-dialog{width:min(400px,100%);padding:22px 24px}
-.dialog-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.dialog h2{font-size:19px;font-weight:500;margin:0;color:var(--gold2)}
+.modal{
+  position:fixed !important;
+  top:0 !important;
+  left:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  width:100vw !important;
+  height:100vh !important;
+  background:rgba(0,0,0,.82) !important;
+  display:none;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:16px !important;
+  z-index:2147483647 !important;
+  transform:translateZ(0);
+}
+.modal.show{
+  display:flex !important;
+}
+.dialog{
+  position:relative !important;
+  z-index:2147483647 !important;
+  width:min(640px, 94vw);
+  max-height:92vh;
+  overflow-y:auto;
+  background:#102235;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px 24px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.dialog.password-dialog{
+  width:min(400px, 94vw);
+  padding:22px 24px;
+}
+.dialog-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+.dialog h2{
+  font-size:19px;
+  font-weight:500;
+  margin:0;
+  color:var(--gold2);
+}
 
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#071321;padding:5px;border-radius:10px;border:1px solid #283f54;margin-bottom:14px}
 .tab-btn{background:transparent;border:none;color:var(--muted);padding:8px 6px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s ease}
