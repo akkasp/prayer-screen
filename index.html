@@ -329,34 +329,37 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
 </head>
 <body class="phase-Asr">
 <div class="shell">
-  <header>
-    <div class="brand-col">
-      <div class="brand">
-        <button type="button" class="logo" id="kaabaSettingsTrigger" title="إعدادات العرض / Display Settings" aria-label="شعار الكعبة المشرفة - فتح الإعدادات">
-	<svg viewBox="6 11 52 46" fill="none" xmlns="http://www.w3.org/2000/svg">
-  		<rect x="12" y="13" width="40" height="40" rx="3" fill="#111827" stroke="#b8892d" stroke-width="2"/>
-  		<rect x="13" y="20" width="38" height="5.5" fill="#d7b56d"/>
-  		<line x1="13" y1="20" x2="51" y2="20" stroke="#996d1d" stroke-width="0.9"/>
-  		<line x1="13" y1="25.5" x2="51" y2="25.5" stroke="#996d1d" stroke-width="0.9"/>
-  		<circle cx="21" cy="33" r="2.1" fill="#d7b56d"/>
-  		<circle cx="43" cy="33" r="2.1" fill="#d7b56d"/>
-  		<circle cx="21" cy="42" r="2.1" fill="#d7b56d"/>
-  		<rect x="33" y="31" width="7.5" height="12.5" rx="1" fill="#f0d99e" stroke="#b8892d" stroke-width="1.2"/>
-  		<rect x="8" y="52" width="48" height="4" rx="1.5" fill="#c99e44"/>
-	</svg>
-        </button>
-<div>
-          <div class="brandname" id="brandName">شاشة الصلاة</div>
-          <div class="brandtag" id="brandTag">وسيلة أهدأ للبقاء على صلة بالصلاة</div>
-        </div>
-      </div>
 
-      <div class="location">
-        <span id="locationLine">الموقع</span>
-        <strong id="displayLocation">مسجد القيوم، المعبيلة الجنوبية، السيب</strong>
-        <div class="status" id="status">جاري تحضير مواقيت الصلاة…</div>
+	/* Header Section  Begin*/
+	<header dir="ltr">
+  <!-- Top Left: Location -->
+  <div class="location">
+    <span id="locationLine">الموقع</span>
+    <strong id="displayLocation">مسجد القيوم، المعبيلة الجنوبية، السيب</strong>
+    <div class="status" id="status">جاري تحضير مواقيت الصلاة…</div>
+  </div>
+
+  <!-- Top Right: Makka/Brand + Buttons right below it -->
+  <div class="right-col">
+    <div class="brand">
+      <div>
+        <div class="brandname" id="brandName">شاشة الصلاة</div>
+        <div class="brandtag" id="brandTag">وسيلة أهدأ للبقاء على صلة بالصلاة</div>
       </div>
-    </div> <!-- closes .brand-col -->
+      <button type="button" class="logo" id="kaabaSettingsTrigger" title="إعدادات العرض / Display Settings" aria-label="شعار الكعبة المشرفة - فتح الإعدادات">
+        <svg viewBox="6 11 52 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="13" width="40" height="40" rx="3" fill="#111827" stroke="#b8892d" stroke-width="2"/>
+          <rect x="13" y="20" width="38" height="5.5" fill="#d7b56d"/>
+          <line x1="13" y1="20" x2="51" y2="20" stroke="#996d1d" stroke-width="0.9"/>
+          <line x1="13" y1="25.5" x2="51" y2="25.5" stroke="#996d1d" stroke-width="0.9"/>
+          <circle cx="21" cy="33" r="2.1" fill="#d7b56d"/>
+          <circle cx="43" cy="33" r="2.1" fill="#d7b56d"/>
+          <circle cx="21" cy="42" r="2.1" fill="#d7b56d"/>
+          <rect x="33" y="31" width="7.5" height="12.5" rx="1" fill="#f0d99e" stroke="#b8892d" stroke-width="1.2"/>
+          <rect x="8" y="52" width="48" height="4" rx="1.5" fill="#c99e44"/>
+        </svg>
+      </button>
+    </div>
 
     <div class="header-actions" dir="ltr">
       <div class="zoom-controls" id="zoomControls">
@@ -372,7 +375,9 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
       <button type="button" class="btn hidden-footer-btn" id="stopAudioBtn">إيقاف الصوت</button>
       <button type="button" class="btn hidden-footer-btn" id="settingsBtn">الإعدادات</button>
     </div>
-  </header>
+  </div>
+</header>
+	/* Header Section End */
   <div class="topline"></div>
 
   <section class="hero">
