@@ -44,7 +44,10 @@ button,input,select{font:inherit}
 
 /* CSS Header Alignment Setup - Begin */
 header{display:flex;flex-direction:row;justify-content:space-between;align-items:flex-start;gap:24px;position:relative;z-index:20}
-.location{text-align:left}
+/* CSS Text Align Left - Begin */
+.location{text-align:left !important;direction:ltr;align-items:flex-start !important}
+.location span,.location strong,.location .status{text-align:left !important}
+/* CSS Text Align Left - End */	
 .right-col{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .right-col .brand{display:flex;align-items:center;gap:12px;text-align:right}
 .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
