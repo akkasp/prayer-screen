@@ -178,21 +178,30 @@ html[lang="ar"] .arch-node.next .arch-node-label{font-size:18px}
 .nextpanel .sectionlabel{color:var(--orange-bright)}
 .nextname{font-size:clamp(34px,4vw,56px);margin:6px 0 0;font-weight:700;color:#ffffff;line-height:1.15}
 
-.countdown-col{display:flex;flex-direction:column;align-items:flex-start;text-align:left;direction:ltr;max-width:72%}
-.countdown{text-align:left;width:100%}
+.countdown-col{display:flex;flex-direction:column;align-items:flex-start;text-align:left;direction:ltr;flex-shrink:0}
+.countdown{text-align:left}
 .countdown .timeleft{font-size:clamp(50px,5.4vw,84px);font-weight:500;line-height:1.05;color:var(--orange-bright);font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
 .countdown .hint{font-size:14px;color:var(--muted);letter-spacing:2px;margin-bottom:4px;font-weight:600}
 html[lang="ar"] .countdown .hint{letter-spacing:0;font-size:16px}
 
+.nextpanel-info-inline{
+  display:flex;align-items:baseline;gap:10px;
+  margin-top:8px;padding-top:8px;border-top:1px solid rgba(249,115,22,.35);
+  width:100%;
+}
+.nextpanel-info-inline .sectionlabel{color:var(--orange-bright);font-size:14px;letter-spacing:1.8px;white-space:nowrap}
+.nextpanel-info-inline .nextname{font-size:clamp(26px,2.8vw,38px);margin:0;font-weight:700;color:#ffffff;line-height:1.1}
+
 .ayah-inline{
-  margin-top:10px;padding-top:10px;border-top:1px solid rgba(215,181,109,.28);
-  display:flex;flex-direction:column;align-items:flex-start;text-align:left;direction:ltr;
-  width:100%;transition:opacity .45s ease;
+  margin-top:0;padding-top:0;border-top:none;
+  display:flex;flex-direction:column;align-items:flex-end;text-align:right;direction:rtl;
+  max-width:58%;transition:opacity .45s ease;
 }
 .ayah-inline.fade{opacity:0.25}
-.ayah-inline .footerquote{color:var(--gold2);font-size:clamp(21px,1.95vw,29px);font-weight:600;line-height:1.45;text-align:left;width:100%}
-.ayah-inline .footerquote-ref{color:var(--muted);font-size:15px;margin-top:4px;opacity:.95;text-align:left;width:100%}
-
+.ayah-inline .footerquote{color:var(--gold2);font-size:clamp(21px,1.95vw,29px);font-weight:600;line-height:1.45;text-align:right;width:100%}
+.ayah-inline .footerquote-ref{color:var(--muted);font-size:15px;margin-top:4px;opacity:.95;text-align:right;width:100%}
+	
+	
 .prayers{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;align-items:stretch}
 .prayer{
   flex:1;position:relative;background:rgba(16,34,53,.68);border:1px solid rgba(255,255,255,.08);
@@ -426,20 +435,23 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
     </div>
   </section>
 
-  <section class="nextpanel">
-    <div class="nextpanel-info">
-      <div class="sectionlabel" id="nextLabel">الصلاة القادمة</div>
-      <div class="nextname" id="nextPrayer">جاري التحميل…</div>
-    </div>
+  <section class="nextpanel" dir="ltr">
+    <!-- Left Side: Time Remaining + To Next Prayer -->
     <div class="countdown-col">
       <div class="countdown">
         <div class="hint" id="timeRemainingLabel">الوقت المتبقي</div>
         <div class="timeleft" id="countdown">--:--:--</div>
       </div>
-      <div class="ayah-inline" id="footerQuoteWrap" dir="ltr">
-        <div class="footerquote" id="footerQuote" lang="ar">إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا</div>
-        <div class="footerquote-ref" id="footerQuoteRef">النساء: ١٠٣ · العشاء</div>
+      <div class="nextpanel-info-inline">
+        <span class="sectionlabel" id="nextLabel">حتى الصلاة القادمة</span>
+        <span class="nextname" id="nextPrayer">جاري التحميل…</span>
       </div>
+    </div>
+
+    <!-- Right Side: Al-Ayah -->
+    <div class="ayah-inline" id="footerQuoteWrap" dir="rtl">
+      <div class="footerquote" id="footerQuote" lang="ar">إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا</div>
+      <div class="footerquote-ref" id="footerQuoteRef">النساء: ١٠٣ · العشاء</div>
     </div>
   </section>
 
@@ -740,7 +752,7 @@ window.onerror = function(msg, url, line) {
   var I18N = {
     en: {
       brandName: "PRAYERSCREEN", brandTag: "A CALMER WAY TO STAY CONNECTED", kaabaTitle: "Click Al-Kaaba to open Settings",
-      locationLine: "YOUR LOCATION", localTimeLabel: "Local time", nextPrayerLabel: "NEXT PRAYER",
+      locationLine: "YOUR LOCATION", localTimeLabel: "Local time", nextPrayerLabel: "TO NEXT PRAYER",
       prayersCompleteLabel: "NEXT DAY PRAYER", tomorrowsFajr: "Tomorrow's Fajr", timeRemainingLabel: "TIME REMAINING",
       scheduleHeading: "TODAY'S PRAYER & IQAMA TIMES", iqamaLabel: "Iqama", shuruqLabel: "Shuruq", dhuhaLabel: "Dhuha",
       jumaLabel: "Jumu'ah", khutbaLabel: "Khutbah", qiyamLabel: "Qiyam al-Layl", badgeCurrent: "Current", badgeNext: "Next",
@@ -775,7 +787,7 @@ window.onerror = function(msg, url, line) {
     },
     ar: {
       brandName: "شاشة الصلاة", brandTag: "وسيلة أهدأ للبقاء على صلة بالصلاة", kaabaTitle: "اضغط على الكعبة المشرفة لفتح الإعدادات",
-      locationLine: "الموقع", localTimeLabel: "التوقيت المحلي", nextPrayerLabel: "الصلاة القادمة",
+      locationLine: "الموقع", localTimeLabel: "التوقيت المحلي", nextPrayerLabel: "حتى الصلاة القادمة",
       prayersCompleteLabel: "صلاة الفجر القادمة", tomorrowsFajr: "فجر الغد", timeRemainingLabel: "الوقت المتبقي",
       scheduleHeading: "مواقيت الصلاة والإقامة اليوم", iqamaLabel: "الإقامة", shuruqLabel: "الشروق", dhuhaLabel: "الضحى",
       jumaLabel: "الجمعة", khutbaLabel: "الخطبة", qiyamLabel: "قيام الليل", badgeCurrent: "الحالية", badgeNext: "القادمة",
