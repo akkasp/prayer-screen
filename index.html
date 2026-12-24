@@ -391,7 +391,8 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
         <button type="button" class="btn small" id="zoomResetBtn" title="Reset Zoom">100%</button>
         <button type="button" class="btn small" id="zoomInBtn" title="Zoom In">+</button>
       </div>
-      <button type="button" class="btn primary" id="fullscreenBtn">ملء الشاشة</button>
+      <button type="button" class="btn" id="reloadBtn" title="Reload page">↻ Reload</button>
+	  <button type="button" class="btn primary" id="fullscreenBtn">ملء الشاشة</button>
       <button type="button" class="btn" id="langBtn">English</button>
       <button type="button" class="btn hidden-footer-btn" id="audioBtn">تفعيل الأذان المختصر</button>
       <button type="button" class="btn hidden-footer-btn" id="testAdhanBtn">تجربة الأذان المختصر</button>
@@ -757,7 +758,7 @@ window.onerror = function(msg, url, line) {
       scheduleHeading: "TODAY'S PRAYER & IQAMA TIMES", iqamaLabel: "Iqama", shuruqLabel: "Shuruq", dhuhaLabel: "Dhuha",
       jumaLabel: "Jumu'ah", khutbaLabel: "Khutbah", qiyamLabel: "Qiyam al-Layl", badgeCurrent: "Current", badgeNext: "Next",
       prayers: { Fajr: "Fajr", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
-      am: "AM", pm: "PM", hijriSuffix: "AH", fullScreen: "Full screen", exitFullScreen: "Exit full screen", langToggleBtn: "العربية",
+      am: "AM", pm: "PM", hijriSuffix: "AH", reloadBtn: "↻ Reload", fullScreen: "Full Screen", exitFullScreen: "Exit Full Screen", langToggleBtn: "العربية",
       haramNames: { MAKKI: "Haram Makki", MADINA: "Haram Madina", AQSA: "Haram Al-Aqsa" },
       haramShort: { MAKKI: "Haram Makki", MADINA: "Haram Madina", AQSA: "Haram Al-Aqsa" },
       statusLoading: "Loading prayer times…",
@@ -792,7 +793,7 @@ window.onerror = function(msg, url, line) {
       scheduleHeading: "مواقيت الصلاة والإقامة اليوم", iqamaLabel: "الإقامة", shuruqLabel: "الشروق", dhuhaLabel: "الضحى",
       jumaLabel: "الجمعة", khutbaLabel: "الخطبة", qiyamLabel: "قيام الليل", badgeCurrent: "الحالية", badgeNext: "القادمة",
       prayers: { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" },
-      am: "ص", pm: "م", hijriSuffix: "هـ", fullScreen: "ملء الشاشة", exitFullScreen: "إنهاء ملء الشاشة", langToggleBtn: "English",
+      am: "ص", pm: "م", hijriSuffix: "هـ", reloadBtn: "↻ تحديث", fullScreen: "ملء الشاشة", exitFullScreen: "إنهاء ملء الشاشة", langToggleBtn: "English",
       haramNames: { MAKKI: "الحرم المكي", MADINA: "الحرم المدني", AQSA: "المسجد الأقصى" },
       haramShort: { MAKKI: "الحرم المكي", MADINA: "الحرم المدني", AQSA: "المسجد الأقصى" },
       statusLoading: "جاري تحميل مواقيت الصلاة…",
@@ -1314,6 +1315,7 @@ function renderSunArch() {
     var tzSign = activeTzOffset >= 0 ? "+" : "";
     $("localTimeLabel").textContent = tr.localTimeLabel + " · UTC" + tzSign + activeTzOffset;
     $("timeRemainingLabel").textContent = tr.timeRemainingLabel; $("scheduleHeading").textContent = tr.scheduleHeading;
+	if ($("reloadBtn")) $("reloadBtn").textContent = tr.reloadBtn;
     $("fullscreenBtn").textContent = document.fullscreenElement ? tr.exitFullScreen : tr.fullScreen;
     $("langBtn").textContent = tr.langToggleBtn;
     $("pwModalTitle").textContent = tr.pwModalTitle; $("lblEnterPw").textContent = tr.lblEnterPw;
@@ -1997,12 +1999,21 @@ Promise.all([
         } else { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
       } catch (e) { $("status").textContent = t().statusFullscreenBlocked; }
     });
+		if ($("reloadBtn")) {
+ 			 $("reloadBtn").addEventListener("click", function() {
+    		window.location.reload();
+  			});
+		}
+		
     /* Adding Zoom functionality while in Full Screen Mode */
 		function updateZoomControlsVisibility() {
       var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
       if ($("zoomControls")) {
         $("zoomControls").classList.toggle("show", isFs);
       }
+	  if ($("reloadBtn")) {
+    	$("reloadBtn").style.display = isFs ? "none" : "";
+  	  }
       if ($("fullscreenBtn")) {
         $("fullscreenBtn").textContent = isFs ? t().exitFullScreen : t().fullScreen;
       }
