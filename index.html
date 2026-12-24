@@ -116,7 +116,7 @@ html[lang="ar"] .sectionlabel{letter-spacing:0;font-size:17px;font-weight:700}
   margin-top:-118px;
   margin-bottom:-155px;
   position:relative;
-  15;
+  z-index:15;
   pointer-events:none;
   display:flex;
   flex-direction:column;
@@ -472,11 +472,6 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
         </div>
       </label>
       <div class="error-msg" id="pwError"></div>
-      <div class="dialogactions">
-        <div class="dialogactions-right">
-          <button type="button" class="btn" id="cancelPwBtn">إلغاء</button>
-          <button type="submit" class="btn primary" id="submitPwBtn">دخول</button>
-        </div>
 		<div class="dialogactions">
         <button type="button" class="btn small" id="resetPwBtn">إعادة تعيين كلمة المرور / Reset</button>
         <div class="dialogactions-right">
@@ -688,7 +683,7 @@ window.onerror = function(msg, url, line) {
   var MAX_SHORT_IQAMA_SEC = 7;
 
   var JURISDICTION_PROFILES = {
-    OMAN_MARA:  { labelAr: "عُمان · MARA",        labelEn: "Oman · MARA",         tz: 4, methodId: 3,  tune: "&tune=0,0,0,5,5,5,0,-10,0" },
+    OMAN_MARA:  { labelAr: "عُمان · MARA",        labelEn: "Oman · MARA",         tz: 4, methodId: 1,  tune: "&tune=0,-1,-1,4,5,5,0,0,0" },
     MOONSIGHTING: { labelAr: "لجنة رؤية الهلال",    labelEn: "Moonsighting",        tz: 4, methodId: 15, tune: "" },
     KE_NAIROBI: { labelAr: "كينيا · نيروبي",      labelEn: "Kenya · Nairobi",     tz: 3, methodId: 15, tune: "" },
     KE_MOMBASA: { labelAr: "كينيا · مومباسا",     labelEn: "Kenya · Mombasa",     tz: 3, methodId: 15, tune: "" },
@@ -1550,17 +1545,18 @@ function updateClock() {
       return Math.acos(cosH) * deg * 4;
     }
     var fajrAngles = { OMAN_MARA: -18, MOONSIGHTING: -18, MUSLIM_WORLD_LEAGUE: -18, UMM_AL_QURA: -18.5, EGYPTIAN: -19.5, KARACHI: -18, GULF: -19.5 };
-    var ishaAngles = { OMAN_MARA: -17, MOONSIGHTING: -18, MUSLIM_WORLD_LEAGUE: -17, EGYPTIAN: -17.5, KARACHI: -18 };
+    var ishaAngles = { OMAN_MARA: -18, MOONSIGHTING: -18, MUSLIM_WORLD_LEAGUE: -17, EGYPTIAN: -17.5, KARACHI: -18 };
     var sunrise = noon - hourAngle(-0.833), sunset = noon + hourAngle(-0.833), fajr = noon - hourAngle(fajrAngles[method] || -18);
     var asr = noon + hourAngle(Math.atan(1 / ((Number(school) === 1 ? 2 : 1) + Math.tan(Math.abs(latR - decl)))) * deg);
     var isha = (method === "UMM_AL_QURA" || method === "GULF") ? sunset + 90 : noon + hourAngle(ishaAngles[method] || -17);
     function toHHMM(mins) { var t0 = ((Math.round(mins) % 1440) + 1440) % 1440; return pad2(Math.floor(t0 / 60)) + ":" + pad2(t0 % 60); }
     return {
-      Fajr: toHHMM(fajr), Sunrise: toHHMM(sunrise),
-      Dhuhr: toHHMM(noon + (method === "OMAN_MARA" ? 5 : 1)),
+      Fajr: toHHMM(fajr + (method === "OMAN_MARA" ? -1 : 0)),
+  	  Sunrise: toHHMM(sunrise + (method === "OMAN_MARA" ? -1 : 0)),
+      Dhuhr: toHHMM(noon + (method === "OMAN_MARA" ? 4 : 1)),
       Asr: toHHMM(asr + (method === "OMAN_MARA" ? 5 : 0)),
       Maghrib: toHHMM(sunset + (method === "OMAN_MARA" ? 5 : 1)),
-      Isha: toHHMM(isha + (method === "OMAN_MARA" ? -10 : 0))
+      Isha: toHHMM(isha)
     };
   }
 
