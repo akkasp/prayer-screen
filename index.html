@@ -348,6 +348,13 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
 .zoom-controls.show {
   display: flex;
 } 
+	lunar-phase-pointer.ayyam-al-beed circle {
+  filter: drop-shadow(0 0 8px rgba(255, 253, 245, 0.95))
+          drop-shadow(0 0 18px rgba(240, 217, 158, 0.65));
+	}
+	.lunar-phase-pointer.ayyam-al-beed .lunar-phase-label {
+ 	 fill: #ffffff;
+	}
 
 </style>
 </head>
@@ -1272,8 +1279,10 @@ function renderSunArch() {
     var moonFrac = (hDay - 1) / Math.max(1, hTotal - 1), moonAng = Math.PI - moonFrac * Math.PI, moonOrbitR = R + 30;
     var mx = Number((cx + moonOrbitR * Math.cos(moonAng)).toFixed(1)), my = Number((cy + moonOrbitR * Math.sin(moonAng)).toFixed(1));
     var mlx = Number((cx + (moonOrbitR + 20) * Math.cos(moonAng)).toFixed(1)), mly = Number((cy + (moonOrbitR + 20) * Math.sin(moonAng) + 5).toFixed(1));
-    lunarHtml += '<g class="lunar-phase-pointer">' + buildMoonPhaseSvg(mx, my, 10, hDay, hTotal) + '<text class="lunar-phase-label" x="' + mlx + '" y="' + mly + '">' + hDay + '</text></g>';
-
+   
+	var beedClass = isAyyamAlBeed(effHijri) ? " ayyam-al-beed" : "";
+	lunarHtml += '<g class="lunar-phase-pointer' + beedClass + '">' + buildMoonPhaseSvg(mx, my, 10, hDay, hTotal) + '<text class="lunar-phase-label" x="' + mlx + '" y="' + mly + '">' + hDay + '</text></g>';
+	
     var now = omanNow();
     var exactNowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60 + now.getMilliseconds() / 60000;
     var isDaytimeNow = (sunriseMins !== null && maghribMins !== null)
@@ -1378,7 +1387,7 @@ function renderSunArch() {
   var MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
   function getEffectiveHijri() {
-    if (!hijriData) return null;
+	if (!hijriData) return null;
     var now = omanNow(), maghribTime = parseTime(schedule.Maghrib, 0, 0);
     var base = (maghribTime && now >= maghribTime && hijriDataTomorrow) ? hijriDataTomorrow : hijriData;
     var totalDays = Number(hijriData.month && hijriData.month.days) || hijriMonthDays || 30;
@@ -1387,6 +1396,18 @@ function renderSunArch() {
     if (adjustedDay > totalDays) adjustedDay -= totalDays;
     return { day: adjustedDay, monthDays: totalDays, weekday: base.weekday, month: base.month, year: base.year };
   }
+
+	  function isAyyamAlBeed(eff) {
+ 	 if (!eff) return false;
+ 	 var day = Number(eff.day);
+ 	 var monthNum = Number(eff.month && eff.month.number);
+ 	 if (monthNum === 12) {
+    	// Dhu al-Hijjah: 13th is Tashreeq, so white days are 14, 15, 16
+    	return day === 14 || day === 15 || day === 16;
+  	}
+  		return day === 13 || day === 14 || day === 15;
+	}
+  
 
 function renderHijriDate() {
     var eff = getEffectiveHijri(); if (!eff) return;
