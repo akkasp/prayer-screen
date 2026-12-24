@@ -316,7 +316,14 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
 .globe-map-pin-head{fill:#ef4444;stroke:#ffffff;stroke-width:1.6}
 .globe-map-pin-core{fill:#ffffff}
 
-  
+ .zoom-controls {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+.zoom-controls.show {
+  display: flex;
+} 
 
 </style>
 </head>
@@ -344,6 +351,11 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
         </div>
       </div>
       <div class="header-actions" dir="ltr">
+        <div class="zoom-controls" id="zoomControls">
+          <button type="button" class="btn small" id="zoomOutBtn" title="Zoom Out">−</button>
+          <button type="button" class="btn small" id="zoomResetBtn" title="Reset Zoom">100%</button>
+          <button type="button" class="btn small" id="zoomInBtn" title="Zoom In">+</button>
+        </div>
         <button type="button" class="btn primary" id="fullscreenBtn">ملء الشاشة</button>
         <button type="button" class="btn" id="langBtn">English</button>
         <button type="button" class="btn hidden-footer-btn" id="audioBtn">تفعيل الأذان المختصر</button>
@@ -352,12 +364,6 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
         <button type="button" class="btn hidden-footer-btn" id="stopAudioBtn">إيقاف الصوت</button>
         <button type="button" class="btn hidden-footer-btn" id="settingsBtn">الإعدادات</button>
       </div>
-	<div class="zoom-controls" style="display:flex;align-items:center;gap:4px;">
-  		<button type="button" class="btn small" id="zoomOutBtn" title="Zoom Out">−</button>
-  		<button type="button" class="btn small" id="zoomResetBtn" title="Reset Zoom">100%</button>
-  		<button type="button" class="btn small" id="zoomInBtn" title="Zoom In">+</button>
-	</div>
-    </div>
 
     <div class="location">
       <span id="locationLine">الموقع</span>
@@ -1956,7 +1962,56 @@ Promise.all([
         } else { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
       } catch (e) { $("status").textContent = t().statusFullscreenBlocked; }
     });
-    document.addEventListener("fullscreenchange", function() { $("fullscreenBtn").textContent = document.fullscreenElement ? t().exitFullScreen : t().fullScreen; });
+    /* Adding Zoom functionality while in Full Screen Mode */
+		function updateZoomControlsVisibility() {
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if ($("zoomControls")) {
+        $("zoomControls").classList.toggle("show", isFs);
+      }
+      if ($("fullscreenBtn")) {
+        $("fullscreenBtn").textContent = isFs ? t().exitFullScreen : t().fullScreen;
+      }
+    }
+    document.addEventListener("fullscreenchange", updateZoomControlsVisibility);
+    document.addEventListener("webkitfullscreenchange", updateZoomControlsVisibility);
+    updateZoomControlsVisibility();
+
+    if ($("zoomInBtn")) {
+      $("zoomInBtn").addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        applyZoom(currentZoom + 0.05);
+      });
+    }
+    if ($("zoomOutBtn")) {
+      $("zoomOutBtn").addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        applyZoom(currentZoom - 0.05);
+      });
+    }
+    if ($("zoomResetBtn")) {
+      $("zoomResetBtn").addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        applyZoom(1);
+      });
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        applyZoom(currentZoom + 0.05);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        applyZoom(currentZoom - 0.05);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        applyZoom(1);
+      }
+    });
+		
     $("resetDefaults").addEventListener("click", function() { $("settingsError").textContent = ""; var r = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); r.customFileNames = settings.customFileNames; populateSettingsForm(r); });
     $("cancelSettings").addEventListener("click", function() {
       $("settingsModal").classList.remove("show");
