@@ -352,6 +352,11 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
         <button type="button" class="btn hidden-footer-btn" id="stopAudioBtn">إيقاف الصوت</button>
         <button type="button" class="btn hidden-footer-btn" id="settingsBtn">الإعدادات</button>
       </div>
+	<div class="zoom-controls" style="display:flex;align-items:center;gap:4px;">
+  		<button type="button" class="btn small" id="zoomOutBtn" title="Zoom Out">−</button>
+  		<button type="button" class="btn small" id="zoomResetBtn" title="Reset Zoom">100%</button>
+  		<button type="button" class="btn small" id="zoomInBtn" title="Zoom In">+</button>
+	</div>
     </div>
 
     <div class="location">
@@ -1822,6 +1827,30 @@ Promise.all([
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }
+	/* Adding Zoom Functionality on Full Screen */
+	var ZOOM_KEY = "prayerscreen_zoom_v1";
+  var currentZoom = Number(localStorage.getItem(ZOOM_KEY)) || 1;
+
+  function applyZoom(level) {
+    currentZoom = Math.max(0.6, Math.min(1.8, Math.round(level * 100) / 100));
+    var shell = document.querySelector(".shell");
+    if (shell) {
+      if ("zoom" in shell.style) {
+        shell.style.zoom = currentZoom;
+        shell.style.transform = "";
+        shell.style.transformOrigin = "";
+      } else {
+        shell.style.transform = "scale(" + currentZoom + ")";
+        shell.style.transformOrigin = "top center";
+      }
+    }
+    if ($("zoomResetBtn")) {
+      $("zoomResetBtn").textContent = Math.round(currentZoom * 100) + "%";
+    }
+    localStorage.setItem(ZOOM_KEY, String(currentZoom));
+  }
+
+
 
 	function bindEvents() {
     $("kaabaSettingsTrigger").addEventListener("click", openPasswordPrompt);
@@ -2003,6 +2032,7 @@ Promise.all([
   }
 	
   bindEvents();
+  applyZoom(currentZoom);
   applyLanguageUI();
   setInterval(updateClock, 1000);
   setInterval(updateCountdown, 1000);
