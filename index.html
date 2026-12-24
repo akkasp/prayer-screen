@@ -58,13 +58,13 @@ header{display:flex;flex-direction:row;justify-content:space-between;align-items
 
 /* CSS Logo Code Setup - Begin */
 .logo {
-  background: rgba(245, 238, 220, 0.92); /* warm soft light background */
-  border: 1.5px solid #d7b56d;
-  border-radius: 10px; /* rounded square so nothing gets clipped */
+  background: radial-gradient(circle, rgba(240, 217, 158, 0.28) 0%, rgba(240, 217, 158, 0.06) 75%);
+  border: none; /* optional: remove if you don't want the box outline */
+  border-radius: 10px;
   padding: 6px;
   overflow: visible;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: none; /* optional: keeps it glowing cleanly into the navy header */
 }
 .logo svg {
   width: 52px;
