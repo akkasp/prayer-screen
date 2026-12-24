@@ -41,7 +41,15 @@ button,input,select{font:inherit}
   display:flex;flex-direction:column;justify-content:space-between;gap:6px;
 }
 
-header{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start;gap:24px;position:relative;z-index:20}
+
+/* CSS Header Alignment Setup - Begin */
+header{display:flex;flex-direction:row;justify-content:space-between;align-items:flex-start;gap:24px;position:relative;z-index:20}
+.location{text-align:left}
+.right-col{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.right-col .brand{display:flex;align-items:center;gap:12px;text-align:right}
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+/* CSS Header Alignment Setup - End */
+	
 .brand-col{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .brand{display:flex;align-items:center;gap:16px}
 .logo{
