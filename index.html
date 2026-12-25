@@ -2267,20 +2267,31 @@ Promise.all([
   setInterval(updateCountdown, 1000);
 
   /* update the existing 45-second rotation setInterval so it rotates Dhikr during that 30-minute window and Ayahs the rest of the day: */
-  setInterval(function() {
-    if (isPreAdhanDhikrActive) {
-      dhikrIndex = (dhikrIndex + 1) % DHIKR_PHRASES.length;
-    } else {
-      if (Math.random() < 0.5) {
-        footerContentMode = "dhikr";
-        dhikrIndex = Math.floor(Math.random() * DHIKR_PHRASES.length);
+  var footerRotateTimer = null;
+
+  function scheduleNextFooterRotation() {
+    clearTimeout(footerRotateTimer);
+    var isCurrentlyDhikr = isPreAdhanDhikrActive || footerContentMode === "dhikr";
+    var delayMs = isCurrentlyDhikr ? 300000 : 45000; // 5 min for Dhikr, 45 sec for Ayah
+
+    footerRotateTimer = setTimeout(function() {
+      if (isPreAdhanDhikrActive) {
+        dhikrIndex = (dhikrIndex + 1) % DHIKR_PHRASES.length;
       } else {
-        footerContentMode = "ayah";
-        ayahRotationIndex = (ayahRotationIndex + 1) % prayers.length;
+        if (Math.random() < 0.5) {
+          footerContentMode = "dhikr";
+          dhikrIndex = Math.floor(Math.random() * DHIKR_PHRASES.length);
+        } else {
+          footerContentMode = "ayah";
+          ayahRotationIndex = (ayahRotationIndex + 1) % prayers.length;
+        }
       }
-    }
-    updateFooterAyah(false);
-  }, 45000);
+      updateFooterAyah(false);
+      scheduleNextFooterRotation();
+    }, delayMs);
+  }
+
+  scheduleNextFooterRotation();
 	
 	
   loadSchedule();
