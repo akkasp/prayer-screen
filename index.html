@@ -758,6 +758,7 @@ var DHIKR_PHRASES = [
 ];
 var dhikrIndex = 0;
 var isPreAdhanDhikrActive = false;
+var footerContentMode = "ayah"; // "ayah" or "dhikr"
 	
 
   var DEFAULT_SETTINGS = {
@@ -1143,15 +1144,17 @@ var settings = loadSettings();
   var wrap = $("footerQuoteWrap");
   var key = "";
 
+  // 1) Pre-Adhan window: always bold white Dhikr + chime (never Ayah)
   if (isPreAdhanDhikrActive) {
-    var dhikrText = DHIKR_PHRASES[dhikrIndex % DHIKR_PHRASES.length];
-    key = "dhikr-" + (dhikrIndex % DHIKR_PHRASES.length);
+    var preIdx = dhikrIndex % DHIKR_PHRASES.length;
+    key = "preadhan-dhikr-" + preIdx;
     if (!forceImmediate && key === lastRenderedAyahKey) return;
     lastRenderedAyahKey = key;
+
     wrap.classList.add("fade");
     setTimeout(function() {
       wrap.classList.add("dhikr-mode");
-      $("footerQuote").textContent = dhikrText;
+      $("footerQuote").textContent = DHIKR_PHRASES[preIdx];
       $("footerQuoteRef").textContent = "";
       wrap.classList.remove("fade");
       playDhikrChime();
@@ -1159,7 +1162,25 @@ var settings = loadSettings();
     return;
   }
 
+  // 2) All other times: either Dhikr OR Ayah (never both at once)
   wrap.classList.remove("dhikr-mode");
+
+  if (footerContentMode === "dhikr") {
+    var idx = dhikrIndex % DHIKR_PHRASES.length;
+    key = "normal-dhikr-" + idx;
+    if (!forceImmediate && key === lastRenderedAyahKey) return;
+    lastRenderedAyahKey = key;
+
+    wrap.classList.add("fade");
+    setTimeout(function() {
+      $("footerQuote").textContent = DHIKR_PHRASES[idx];
+      $("footerQuoteRef").textContent = "";
+      wrap.classList.remove("fade");
+    }, forceImmediate ? 0 : 220);
+    return;
+  }
+
+  // Otherwise show an Ayah
   var ayahObj = null;
   if (isTahajjudActive) { ayahObj = SPECIAL_AYAHS.Tahajjud; key = "special-Tahajjud"; }
   else if (isQiyamActive) { ayahObj = SPECIAL_AYAHS.Qiyam; key = "special-Qiyam"; }
@@ -1174,6 +1195,7 @@ var settings = loadSettings();
   }
   if (!forceImmediate && key === lastRenderedAyahKey) return;
   lastRenderedAyahKey = key;
+
   wrap.classList.add("fade");
   setTimeout(function() {
     $("footerQuote").textContent = ayahObj.ar;
@@ -1181,6 +1203,7 @@ var settings = loadSettings();
     wrap.classList.remove("fade");
   }, forceImmediate ? 0 : 220);
 }
+	
 	
   function getArchLabel(key) {
     var tr = t();
@@ -2243,10 +2266,17 @@ Promise.all([
     if (isPreAdhanDhikrActive) {
       dhikrIndex = (dhikrIndex + 1) % DHIKR_PHRASES.length;
     } else {
-      ayahRotationIndex = (ayahRotationIndex + 1) % prayers.length;
+      if (Math.random() < 0.5) {
+        footerContentMode = "dhikr";
+        dhikrIndex = Math.floor(Math.random() * DHIKR_PHRASES.length);
+      } else {
+        footerContentMode = "ayah";
+        ayahRotationIndex = (ayahRotationIndex + 1) % prayers.length;
+      }
     }
     updateFooterAyah(false);
   }, 45000);
+	
 	
   loadSchedule();
 })();
