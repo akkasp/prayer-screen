@@ -357,18 +357,22 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
 }
 
 .ayah-inline.dhikr-mode .footerquote {
+  font-family: "PT Bold Heading", "Cairo", "Tajawal", "Amiri", sans-serif;
   color: #ffffff;
-  font-size: clamp(32px, 3.2vw, 48px);
-  font-weight: 800;
+  font-size: clamp(44px, 4.8vw, 72px);
+  font-weight: 900;
   letter-spacing: 0;
-  text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+  line-height: 1.3;
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.35);
 }
 .ayah-inline.dhikr-mode .footerquote-ref {
   display: none;
 }
 
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
 </head>
+	
 <body class="phase-Asr">
 <div class="shell">
 
@@ -782,7 +786,7 @@ var footerContentMode = "ayah"; // "ayah" or "dhikr"
     en: {
       brandName: "PRAYERSCREEN", brandTag: "A CALMER WAY TO STAY CONNECTED", kaabaTitle: "Click Al-Kaaba to open Settings",
       locationLine: "YOUR LOCATION", localTimeLabel: "Local time", nextPrayerLabel: "TO NEXT PRAYER",
-      prayersCompleteLabel: "NEXT DAY PRAYER", tomorrowsFajr: " Fajr", timeRemainingLabel: "TIME REMAINING",
+      prayersCompleteLabel: "NEXT DAY PRAYER", tomorrowsFajr: "    Fajr", timeRemainingLabel: "TIME REMAINING",
       scheduleHeading: "TODAY'S PRAYER & IQAMA TIMES", iqamaLabel: "Iqama", shuruqLabel: "Shuruq", dhuhaLabel: "Dhuha",
       jumaLabel: "Jumu'ah", khutbaLabel: "Khutbah", qiyamLabel: "Qiyam al-Layl", badgeCurrent: "Current", badgeNext: "Next",
       prayers: { Fajr: "Fajr", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
@@ -1173,6 +1177,7 @@ var settings = loadSettings();
 
     wrap.classList.add("fade");
     setTimeout(function() {
+	  wrap.classList.add("dhikr-mode"); // <-- add this line here
       $("footerQuote").textContent = DHIKR_PHRASES[idx];
       $("footerQuoteRef").textContent = "";
       wrap.classList.remove("fade");
