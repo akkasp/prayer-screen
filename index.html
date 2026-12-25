@@ -356,6 +356,17 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
   fill: var(--green-bright);
 }
 
+.ayah-inline.dhikr-mode .footerquote {
+  color: #ffffff;
+  font-size: clamp(32px, 3.2vw, 48px);
+  font-weight: 800;
+  letter-spacing: 0;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+}
+.ayah-inline.dhikr-mode .footerquote-ref {
+  display: none;
+}
+
 </style>
 </head>
 <body class="phase-Asr">
@@ -734,6 +745,20 @@ window.onerror = function(msg, url, line) {
     Qiyam:    { ar: "وَالَّذِينَ يَبِيتُونَ لِرَبِّهِمْ سُجَّدًا وَقِيَامًا", refAr: "الفرقان: ٦٤ · قيام الليل", refEn: "Al-Furqan 25:64 · Qiyam al-Layl" },
     Tahajjud: { ar: "وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ عَسَىٰ أَن يَبْعَثَكَ رَبُّكَ مَقَامًا مَّحْمُودًا", refAr: "الإسراء: ٧٩ · وقت التهجد", refEn: "Al-Isra 17:79 · Tahajjud" }
   };
+	
+/* Adhkaar Before Adhaan */
+var DHIKR_PHRASES = [
+  "سُبْحَانَ اللَّهِ",
+  "الْحَمْدُ لِلَّهِ",
+  "اللَّهُ أَكْبَرُ",
+  "لَا إِلَهَ إِلَّا اللَّهُ",
+  "أَسْتَغْفِرُ اللَّهَ",
+  "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+  "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
+];
+var dhikrIndex = 0;
+var isPreAdhanDhikrActive = false;
+	
 
   var DEFAULT_SETTINGS = {
 	calcMode: "offline",
@@ -1113,30 +1138,50 @@ var settings = loadSettings();
     body.classList.add("phase-" + phase);
   }
 
+/* Replace your existing updateFooterAyah function with this so it automatically switches to Dhikr */
   function updateFooterAyah(forceImmediate) {
-    var ayahObj = null, key = "";
-    if (isTahajjudActive) { ayahObj = SPECIAL_AYAHS.Tahajjud; key = "special-Tahajjud"; }
-    else if (isQiyamActive) { ayahObj = SPECIAL_AYAHS.Qiyam; key = "special-Qiyam"; }
-    else if (isShuruqActive) { ayahObj = SPECIAL_AYAHS.Shuruq; key = "special-Shuruq"; }
-    else if (isDhuhaActive) { ayahObj = SPECIAL_AYAHS.Dhuha; key = "special-Dhuha"; }
-    else {
-      var refPrayer = currentPrayer || nextPrayerName || "Isha";
-      var baseIndex = prayers.indexOf(refPrayer) !== -1 ? prayers.indexOf(refPrayer) : 4;
-      var effectivePrayer = prayers[(baseIndex + ayahRotationIndex) % prayers.length];
-      ayahObj = SALAT_AYAHS[effectivePrayer] || SALAT_AYAHS.Isha;
-      key = "salat-" + effectivePrayer + "-" + settings.lang;
-    }
+  var wrap = $("footerQuoteWrap");
+  var key = "";
+
+  if (isPreAdhanDhikrActive) {
+    var dhikrText = DHIKR_PHRASES[dhikrIndex % DHIKR_PHRASES.length];
+    key = "dhikr-" + (dhikrIndex % DHIKR_PHRASES.length);
     if (!forceImmediate && key === lastRenderedAyahKey) return;
     lastRenderedAyahKey = key;
-    var wrap = $("footerQuoteWrap");
     wrap.classList.add("fade");
     setTimeout(function() {
-      $("footerQuote").textContent = ayahObj.ar;
-      $("footerQuoteRef").textContent = settings.lang === "ar" ? ayahObj.refAr : ayahObj.refEn;
+      wrap.classList.add("dhikr-mode");
+      $("footerQuote").textContent = dhikrText;
+      $("footerQuoteRef").textContent = "";
       wrap.classList.remove("fade");
+      playDhikrChime();
     }, forceImmediate ? 0 : 220);
+    return;
   }
 
+  wrap.classList.remove("dhikr-mode");
+  var ayahObj = null;
+  if (isTahajjudActive) { ayahObj = SPECIAL_AYAHS.Tahajjud; key = "special-Tahajjud"; }
+  else if (isQiyamActive) { ayahObj = SPECIAL_AYAHS.Qiyam; key = "special-Qiyam"; }
+  else if (isShuruqActive) { ayahObj = SPECIAL_AYAHS.Shuruq; key = "special-Shuruq"; }
+  else if (isDhuhaActive) { ayahObj = SPECIAL_AYAHS.Dhuha; key = "special-Dhuha"; }
+  else {
+    var refPrayer = currentPrayer || nextPrayerName || "Isha";
+    var baseIndex = prayers.indexOf(refPrayer) !== -1 ? prayers.indexOf(refPrayer) : 4;
+    var effectivePrayer = prayers[(baseIndex + ayahRotationIndex) % prayers.length];
+    ayahObj = SALAT_AYAHS[effectivePrayer] || SALAT_AYAHS.Isha;
+    key = "salat-" + effectivePrayer + "-" + settings.lang;
+  }
+  if (!forceImmediate && key === lastRenderedAyahKey) return;
+  lastRenderedAyahKey = key;
+  wrap.classList.add("fade");
+  setTimeout(function() {
+    $("footerQuote").textContent = ayahObj.ar;
+    $("footerQuoteRef").textContent = settings.lang === "ar" ? ayahObj.refAr : ayahObj.refEn;
+    wrap.classList.remove("fade");
+  }, forceImmediate ? 0 : 220);
+}
+	
   function getArchLabel(key) {
     var tr = t();
     if (key === "Shuruq") return tr.shuruqLabel;
@@ -1531,9 +1576,19 @@ function updateClock() {
     else if (isFridayNow && activeIqamaCountdowns["Dhuhr"]) { $("nextLabel").textContent = tr.khutbaLabel; $("nextPrayer").textContent = tr.jumaLabel; $("countdown").textContent = "00:" + activeIqamaCountdowns["Dhuhr"]; return; }
     else { $("nextLabel").textContent = tr.nextPrayerLabel; $("nextPrayer").textContent = (isFridayNow && upcomingPrayerForPanel.name === "Dhuhr") ? tr.jumaLabel : tr.prayers[upcomingPrayerForPanel.name]; }
     var diff = Math.max(0, Math.floor((upcomingPrayerForPanel.time - now) / 1000));
+
+	// Add this right here inside updateCountdown():
+    var shouldShowDhikr = (diff > 0 && diff <= 1800);
+    if (shouldShowDhikr !== isPreAdhanDhikrActive) {
+      isPreAdhanDhikrActive = shouldShowDhikr;
+      if (isPreAdhanDhikrActive) dhikrIndex = 0;
+      updateFooterAyah(true);
+    }
    
-	  /* display count down when its =< 3min */
-	  if (diff <= 180) {
+	/* display countdown: hh:mm normally, mm:ss under 3 min, ss under 1 min */
+    if (diff < 60) {
+      $("countdown").textContent = pad2(diff);
+    } else if (diff <= 180) {
       $("countdown").textContent = pad2(Math.floor((diff % 3600) / 60)) + "m:" + pad2(diff % 60) + "s";
     } else {
       $("countdown").textContent = pad2(Math.floor(diff / 3600)) + "h:" + pad2(Math.floor((diff % 3600) / 60)) + "m";
@@ -1692,6 +1747,34 @@ Promise.all([
       }, 100);
     }, Math.max(500, (maxSec - 1.2) * 1000));
   }
+
+	/*- Add the inbuilt chime/ding generator function Start */
+	function playDhikrChime() {
+  if (!audioEnabled) return;
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var ctx = new Ctx();
+    if (ctx.state === "suspended") ctx.resume();
+    var now = ctx.currentTime;
+
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, now); // soft ding (A5)
+    osc.frequency.exponentialRampToValueAtTime(660, now + 0.35);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.95);
+    setTimeout(function() { try { ctx.close(); } catch (e) {} }, 1100);
+  } catch (e) {}
+}
+	/*- Add the inbuilt chime/ding generator function End */
   function playSynthSequence(notes) {
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
@@ -2154,7 +2237,17 @@ Promise.all([
   applyLanguageUI();
   setInterval(updateClock, 1000);
   setInterval(updateCountdown, 1000);
-  setInterval(function() { ayahRotationIndex = (ayahRotationIndex + 1) % prayers.length; updateFooterAyah(false); }, 45000);
+
+  /* update the existing 45-second rotation setInterval so it rotates Dhikr during that 30-minute window and Ayahs the rest of the day: */
+  setInterval(function() {
+    if (isPreAdhanDhikrActive) {
+      dhikrIndex = (dhikrIndex + 1) % DHIKR_PHRASES.length;
+    } else {
+      ayahRotationIndex = (ayahRotationIndex + 1) % prayers.length;
+    }
+    updateFooterAyah(false);
+  }, 45000);
+	
   loadSchedule();
 })();
 </script>
