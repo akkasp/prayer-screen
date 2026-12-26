@@ -357,9 +357,9 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
 }
 
 #footerQuoteWrap.dhikr-mode {
-  width: auto !important;
-  max-width: 48% !important; /* Hard stop: never crosses into the globe/moon area */
-  margin-left: auto !important; /* Pins it cleanly to the right side */
+  width: 48% !important;       /* Hard limit: keeps clear of the globe/moon */
+  max-width: 48% !important;
+  margin-left: auto !important;
   display: flex !important;
   justify-content: flex-end !important;
   align-items: center !important;
@@ -371,14 +371,12 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
 .ayah-inline.dhikr-mode .footerquote {
   font-family: "PT Bold Heading", "Cairo", "Tajawal", "Amiri", sans-serif !important;
   color: #ffffff !important;
-  font-size: 50px !important; /* +10% fallback for older Samsung TV browsers */
-  font-size: clamp(29px, 3.5vw, 55px) !important; /* +10% responsive scaling */
   font-weight: 900 !important;
   letter-spacing: 0 !important;
   line-height: 1.2 !important;
   text-align: right !important;
-  text-shadow: 0 0 24px rgba(255, 255, 255, 0.38) !important;
-  white-space: normal !important; /* Allows wrapping instead of crashing into the globe */
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.35) !important;
+  white-space: nowrap !important; /* Always keep Dhikr on ONE line */
 }
 
 .ayah-inline.dhikr-mode .footerquote-ref {
@@ -1161,6 +1159,28 @@ var settings = loadSettings();
     body.classList.add("phase-" + phase);
   }
 
+/* Fit Aya in single line */
+function fitDhikrToOneLine() {
+  var wrap = $("footerQuoteWrap");
+  var quote = $("footerQuote");
+  if (!wrap || !quote) return;
+
+  var winW = window.innerWidth || document.documentElement.clientWidth || 1280;
+  var maxSize = winW >= 1600 ? 68 : (winW >= 1200 ? 56 : 42);
+  var minSize = 22;
+
+  var maxWidth = wrap.clientWidth - 20;
+  if (maxWidth <= 0) return;
+
+  var size = maxSize;
+  quote.style.fontSize = size + "px";
+
+  while (quote.scrollWidth > maxWidth && size > minSize) {
+    size -= 2;
+    quote.style.fontSize = size + "px";
+  }
+}
+	
 /* Replace your existing updateFooterAyah function with this so it automatically switches to Dhikr */
 function updateFooterAyah(forceImmediate) {
   var wrap = $("footerQuoteWrap");
@@ -1180,12 +1200,13 @@ function updateFooterAyah(forceImmediate) {
       $("footerQuote").textContent = DHIKR_PHRASES[preIdx];
       $("footerQuoteRef").textContent = "";
       wrap.classList.remove("fade");
+      fitDhikrToOneLine();
       playDhikrChime();
     }, forceImmediate ? 0 : 220);
     return;
   }
 
-  // 2) Normal Dhikr rotation (outside pre-Adhan): BIG font for Dhikr (no chime)
+  // 2) Normal Dhikr rotation (outside pre-Adhan): BIG font for Dhikr + chime
   if (footerContentMode === "dhikr") {
     var idx = dhikrIndex % DHIKR_PHRASES.length;
     key = "normal-dhikr-" + idx;
@@ -1199,7 +1220,8 @@ function updateFooterAyah(forceImmediate) {
       $("footerQuote").textContent = DHIKR_PHRASES[idx];
       $("footerQuoteRef").textContent = "";
       wrap.classList.remove("fade");
-	  playDhikrChime(); // <-- add this line here
+      fitDhikrToOneLine();
+      playDhikrChime();
     }, forceImmediate ? 0 : 220);
     return;
   }
@@ -1224,11 +1246,13 @@ function updateFooterAyah(forceImmediate) {
   wrap.classList.add("fade");
   footerFadeTimer = setTimeout(function() {
     wrap.classList.remove("dhikr-mode");
+    $("footerQuote").style.fontSize = "";
     $("footerQuote").textContent = ayahObj.ar;
     $("footerQuoteRef").textContent = settings.lang === "ar" ? ayahObj.refAr : ayahObj.refEn;
     wrap.classList.remove("fade");
   }, forceImmediate ? 0 : 220);
 }
+	
 	
   function getArchLabel(key) {
     var tr = t();
@@ -2337,6 +2361,13 @@ Promise.all([
   
   scheduleNextFooterRotation();
   updateFooterAyah(true);
+
+	/* Re-fit if the window is resized */
+	window.addEventListener("resize", function() {
+  if ($("footerQuoteWrap").classList.contains("dhikr-mode")) {
+    fitDhikrToOneLine();
+  }
+});
 	
   loadSchedule();
 })();
