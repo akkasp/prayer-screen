@@ -1182,6 +1182,7 @@ function updateFooterAyah(forceImmediate) {
       $("footerQuote").textContent = DHIKR_PHRASES[idx];
       $("footerQuoteRef").textContent = "";
       wrap.classList.remove("fade");
+	  playDhikrChime(); // <-- add this line here
     }, forceImmediate ? 0 : 220);
     return;
   }
