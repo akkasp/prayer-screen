@@ -760,10 +760,10 @@ var DHIKR_PHRASES = [
   "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
   "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
 ];
-var dhikrIndex = 0;
+var dhikrIndex = 0; // (Change 0 to the position of "الحمد لله" in your DHIKR_PHRASES list if it isn't the first item)
 var isPreAdhanDhikrActive = false;
-var footerContentMode = "ayah"; // "ayah" or "dhikr"
-var footerFadeTimer = null; // <-- add this line
+var footerContentMode = "dhikr"; // start in Dhikr mode on load/refresh
+var footerFadeTimer = null;
 	
 
   var DEFAULT_SETTINGS = {
@@ -2316,9 +2316,9 @@ Promise.all([
       scheduleNextFooterRotation();
     }, delayMs);
   }
-
+  
   scheduleNextFooterRotation();
-	
+  updateFooterAyah(true);
 	
   loadSchedule();
 })();
