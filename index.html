@@ -356,18 +356,32 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
   fill: var(--green-bright);
 }
 
+#footerQuoteWrap.dhikr-mode #footerQuote,
 .ayah-inline.dhikr-mode .footerquote {
   font-family: "PT Bold Heading", "Cairo", "Tajawal", "Amiri", sans-serif !important;
   color: #ffffff !important;
-  font-size: clamp(44px, 4.8vw, 72px) !important;
+  font-size: 72px !important; /* Fallback for Samsung Smart TV browsers */
+  font-size: clamp(56px, 6vw, 96px) !important;
   font-weight: 900 !important;
   letter-spacing: 0 !important;
-  line-height: 1.3 !important;
-  text-shadow: 0 0 22px rgba(255, 255, 255, 0.35) !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  text-shadow: 0 0 24px rgba(255, 255, 255, 0.38) !important;
+  white-space: nowrap !important;
 }
+
+#footerQuoteWrap.dhikr-mode {
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
 .ayah-inline.dhikr-mode .footerquote-ref {
-  display: none;
+  display: none !important;
 }
+	
 
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
