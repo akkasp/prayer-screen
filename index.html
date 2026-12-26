@@ -1144,19 +1144,20 @@ var settings = loadSettings();
   }
 
 /* Replace your existing updateFooterAyah function with this so it automatically switches to Dhikr */
-  function updateFooterAyah(forceImmediate) {
+function updateFooterAyah(forceImmediate) {
   var wrap = $("footerQuoteWrap");
   var key = "";
 
- // 1) Pre-Adhan window (30 min before Adhan): ONLY Dhikr (big bold white + chime)
+  // 1) Pre/Post-Adhan window (30 min before OR 30 min after Adhan): ONLY Dhikr (big bold white + chime)
   if (isPreAdhanDhikrActive) {
     var preIdx = dhikrIndex % DHIKR_PHRASES.length;
     key = "preadhan-dhikr-" + preIdx;
     if (!forceImmediate && key === lastRenderedAyahKey) return;
     lastRenderedAyahKey = key;
 
+    clearTimeout(footerFadeTimer);
     wrap.classList.add("fade");
-    setTimeout(function() {
+    footerFadeTimer = setTimeout(function() {
       wrap.classList.add("dhikr-mode");
       $("footerQuote").textContent = DHIKR_PHRASES[preIdx];
       $("footerQuoteRef").textContent = "";
@@ -1173,8 +1174,9 @@ var settings = loadSettings();
     if (!forceImmediate && key === lastRenderedAyahKey) return;
     lastRenderedAyahKey = key;
 
+    clearTimeout(footerFadeTimer);
     wrap.classList.add("fade");
-    setTimeout(function() {
+    footerFadeTimer = setTimeout(function() {
       wrap.classList.add("dhikr-mode");
       $("footerQuote").textContent = DHIKR_PHRASES[idx];
       $("footerQuoteRef").textContent = "";
@@ -1199,8 +1201,9 @@ var settings = loadSettings();
   if (!forceImmediate && key === lastRenderedAyahKey) return;
   lastRenderedAyahKey = key;
 
+  clearTimeout(footerFadeTimer);
   wrap.classList.add("fade");
-  setTimeout(function() {
+  footerFadeTimer = setTimeout(function() {
     wrap.classList.remove("dhikr-mode");
     $("footerQuote").textContent = ayahObj.ar;
     $("footerQuoteRef").textContent = settings.lang === "ar" ? ayahObj.refAr : ayahObj.refEn;
