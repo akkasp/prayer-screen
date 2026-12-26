@@ -357,13 +357,13 @@ html[lang="ar"] .sub-name{font-size:17px;letter-spacing:0}
 }
 
 .ayah-inline.dhikr-mode .footerquote {
-  font-family: "PT Bold Heading", "Cairo", "Tajawal", "Amiri", sans-serif;
-  color: #ffffff;
-  font-size: clamp(44px, 4.8vw, 72px);
-  font-weight: 900;
-  letter-spacing: 0;
-  line-height: 1.3;
-  text-shadow: 0 0 22px rgba(255, 255, 255, 0.35);
+  font-family: "PT Bold Heading", "Cairo", "Tajawal", "Amiri", sans-serif !important;
+  color: #ffffff !important;
+  font-size: clamp(44px, 4.8vw, 72px) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.3 !important;
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.35) !important;
 }
 .ayah-inline.dhikr-mode .footerquote-ref {
   display: none;
@@ -1148,7 +1148,7 @@ var settings = loadSettings();
   var wrap = $("footerQuoteWrap");
   var key = "";
 
-  // 1) Pre-Adhan window: always bold white Dhikr + chime (never Ayah)
+ // 1) Pre-Adhan window (30 min before Adhan): ONLY Dhikr (big bold white + chime)
   if (isPreAdhanDhikrActive) {
     var preIdx = dhikrIndex % DHIKR_PHRASES.length;
     key = "preadhan-dhikr-" + preIdx;
@@ -1166,9 +1166,7 @@ var settings = loadSettings();
     return;
   }
 
-  // 2) All other times: either Dhikr OR Ayah (never both at once)
-  wrap.classList.remove("dhikr-mode");
-
+  // 2) Normal Dhikr rotation (outside pre-Adhan): BIG font for Dhikr (no chime)
   if (footerContentMode === "dhikr") {
     var idx = dhikrIndex % DHIKR_PHRASES.length;
     key = "normal-dhikr-" + idx;
@@ -1177,7 +1175,7 @@ var settings = loadSettings();
 
     wrap.classList.add("fade");
     setTimeout(function() {
-	  wrap.classList.add("dhikr-mode"); // <-- add this line here
+      wrap.classList.add("dhikr-mode");
       $("footerQuote").textContent = DHIKR_PHRASES[idx];
       $("footerQuoteRef").textContent = "";
       wrap.classList.remove("fade");
@@ -1185,7 +1183,7 @@ var settings = loadSettings();
     return;
   }
 
-  // Otherwise show an Ayah
+  // 3) Ayah: ALWAYS remove dhikr-mode so Ayah uses its original small font
   var ayahObj = null;
   if (isTahajjudActive) { ayahObj = SPECIAL_AYAHS.Tahajjud; key = "special-Tahajjud"; }
   else if (isQiyamActive) { ayahObj = SPECIAL_AYAHS.Qiyam; key = "special-Qiyam"; }
@@ -1203,12 +1201,12 @@ var settings = loadSettings();
 
   wrap.classList.add("fade");
   setTimeout(function() {
+    wrap.classList.remove("dhikr-mode");
     $("footerQuote").textContent = ayahObj.ar;
     $("footerQuoteRef").textContent = settings.lang === "ar" ? ayahObj.refAr : ayahObj.refEn;
     wrap.classList.remove("fade");
   }, forceImmediate ? 0 : 220);
 }
-	
 	
   function getArchLabel(key) {
     var tr = t();
